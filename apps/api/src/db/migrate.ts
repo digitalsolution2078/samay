@@ -1,10 +1,14 @@
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import pg from 'pg';
 import { loadConfig } from '../config';
 
-const MIGRATIONS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../migrations');
+// Works from source (src/db) and from the bundled build (dist/); override with MIGRATIONS_DIR.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const MIGRATIONS_DIR =
+  process.env.MIGRATIONS_DIR ?? [path.resolve(here, '../../migrations'), path.resolve(here, '../migrations')].find((d) => existsSync(d)) ?? path.resolve(here, '../../migrations');
 
 /** Applies pending *.sql migrations in order, each in its own transaction, as the schema owner. */
 export async function migrate(ownerUrl: string, log: (m: string) => void = console.log): Promise<string[]> {

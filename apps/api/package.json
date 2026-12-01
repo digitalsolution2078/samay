@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
-    "build": "tsup src/server.ts src/worker.ts src/db/migrate.ts src/db/seed.ts --format esm --target node22 --clean --no-splitting",
+    "build": "tsup",
     "worker": "tsx src/worker.ts",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",

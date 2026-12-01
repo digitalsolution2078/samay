@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create roles and test database
+        run: |
+          sed -e "s/:'owner_password'/'samay_owner_dev'/" -e "s/:'app_password'/'samay_app_dev'/" -e "s/:'platform_password'/'samay_platform_dev'/" \
+            apps/api/scripts/create-roles.sql | psql -h localhost -U postgres
+          psql -h localhost -U postgres -c "CREATE DATABASE samay_test OWNER samay_owner"
+      - run: pnpm -r --if-present typecheck
+      - run: pnpm --filter @samay/core test
+      - run: pnpm --filter @samay/api test
+      - run: pnpm audit --prod --audit-level high
+        continue-on-error: true
