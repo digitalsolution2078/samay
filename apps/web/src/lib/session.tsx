@@ -139,7 +139,8 @@ export function useBootSession(): BootState {
   useEffect(() => {
     if (!me) return;
     if (me.organizations.length === 0) {
-      router.replace('/onboarding');
+      // Platform staff without an organization go straight to the platform console.
+      router.replace(me.user.platformRole ? '/platform' : '/onboarding');
       return;
     }
     const ids = me.organizations.map((o) => o.id);

@@ -145,6 +145,7 @@ function TodayCard() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
       <Card>
+        <h1 className="sr-only">{t('shell.today')}</h1>
         <p className="text-muted">
           {greeting}, <span className="font-semibold text-fg">{data.employee.fullName}</span>
         </p>

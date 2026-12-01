@@ -88,7 +88,7 @@ export function Landing({ locale, plans }: { locale: Locale; plans: PublicPlan[]
             <Link href={ne ? '/' : '/ne'} hrefLang={ne ? 'en' : 'ne'} lang={ne ? 'en' : 'ne'} className="btn btn-ghost btn-sm" aria-label={ne ? 'Switch to English' : 'नेपालीमा हेर्नुहोस्'}>
               {ne ? 'English' : 'नेपाली'}
             </Link>
-            <Link href="/login" className="btn btn-secondary btn-sm hidden sm:inline-flex">
+            <Link href="/login" className="btn btn-secondary btn-sm">
               {t('l.nav.signIn')}
             </Link>
           </div>

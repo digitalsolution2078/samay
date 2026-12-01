@@ -83,7 +83,7 @@ function Overview() {
         </Card>
 
         <Card title={t('ov.needsAttention')}>
-          {late.length === 0 && s.notCheckedOut === 0 ? (
+          {late.length === 0 ? (
             <p className="text-muted">{t('ov.allGood')}</p>
           ) : (
             <ul className="space-y-2 text-sm">
