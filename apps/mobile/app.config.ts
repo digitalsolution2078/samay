@@ -9,6 +9,21 @@ import type { ExpoConfig, ConfigContext } from 'expo/config';
  *   - Brand colours (provisional, from packages/core/src/design/tokens.ts)
  */
 const BRAND_PRIMARY = '#2563CF'; // provisional brand.500
+
+/**
+ * Release identity. Bump APP_VERSION for user-visible releases; BUILD_NUMBER must increase for EVERY build uploaded
+ * to Play / TestFlight (Android versionCode, iOS buildNumber). Both can be overridden from CI via env.
+ */
+const APP_VERSION = process.env.SAMAY_APP_VERSION ?? '0.1.0';
+const BUILD_NUMBER = Number(process.env.SAMAY_BUILD_NUMBER ?? 1);
+
+/**
+ * The API URL is inlined into the JS bundle at build time (EXPO_PUBLIC_API_URL), including for a Gradle
+ * `assembleRelease` — export it before building. Plain-HTTP APIs (e.g. a LAN dev server) are blocked by Android 9+
+ * in release builds unless cleartext traffic is allowed, so it is enabled ONLY when the configured URL is http://.
+ */
+const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+const ALLOW_CLEARTEXT = API_URL.startsWith('http://');
 const DARK_BACKGROUND = '#0B0D10'; // neutral.950
 
 const LOCATION_WHEN_IN_USE =
@@ -23,13 +38,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: 'SAMAY',
   slug: 'samay',
   scheme: 'samay',
-  version: '0.1.0',
+  version: APP_VERSION,
   orientation: 'portrait',
   icon: './assets/brand/icon.png',
   userInterfaceStyle: 'automatic',
   description: 'SAMAY — A Hajiri App. Attendance for teams in Nepal. A product by Digital Solution Pvt. Ltd.',
   ios: {
     bundleIdentifier: 'com.digitalsolutionnepal.samay', // PLACEHOLDER — confirm
+    buildNumber: String(BUILD_NUMBER),
     supportsTablet: false,
     infoPlist: {
       NSLocationWhenInUseUsageDescription: LOCATION_WHEN_IN_USE,
@@ -39,6 +55,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: 'com.digitalsolutionnepal.samay', // PLACEHOLDER — confirm
+    versionCode: BUILD_NUMBER,
     adaptiveIcon: {
       foregroundImage: './assets/brand/adaptive-icon.png',
       monochromeImage: './assets/brand/adaptive-icon-monochrome.png',
@@ -113,10 +130,21 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Session token is stored without biometric prompts, so no Face ID usage string is declared.
     ['expo-secure-store', { faceIDPermission: false }],
     'expo-localization',
+    // Standalone release builds (no dev client): the JS bundle is embedded in the APK by Gradle `assembleRelease`.
+    [
+      'expo-build-properties',
+      {
+        android: {
+          usesCleartextTraffic: ALLOW_CLEARTEXT,
+          enableMinifyInReleaseBuilds: false,
+          enableShrinkResourcesInReleaseBuilds: false,
+        },
+      },
+    ],
   ],
   experiments: { typedRoutes: false },
   extra: {
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000',
+    apiUrl: API_URL,
     brandIsProvisional: true,
   },
 });

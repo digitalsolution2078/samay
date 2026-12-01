@@ -15,7 +15,7 @@ attendance history in BS (default) or AD, leave, ID card, SOS. English + Nepali 
 | Expo SDK | 58 (`expo@~58.1.0`) — versions of every native module pinned to `expo/bundledNativeModules.json` |
 | React Native / React | 0.88.1 / 19.3.0 |
 | Navigation | `expo-router` (stack + JS bottom tabs: Home, Attendance, Leave, Profile) |
-| Native modules | `expo-location` (foreground only), `expo-camera` (QR), `expo-secure-store` (session token), `expo-sqlite` + SQLCipher (offline queue), `expo-crypto`, `expo-localization`, `expo-device`, `expo-application`, `@react-native-community/netinfo`, `react-native-svg`, `react-native-qrcode-svg` |
+| Native modules | `expo-location` (foreground only), `expo-camera` (QR), `expo-secure-store` (session token), `expo-sqlite` + SQLCipher (offline queue), `expo-crypto`, `expo-localization`, `expo-device`, `expo-application`, `@react-native-community/netinfo`, `react-native-svg`, `react-native-qrcode-svg`, `expo-build-properties` (release config) |
 | Shared domain | `@samay/core` (workspace): BS/AD calendar, NPT time formatting, Devanagari digits, i18n catalogs, attendance state machine, geofence maths, design tokens, phone normalisation |
 
 ## Placeholders to confirm before store submission
@@ -85,6 +85,28 @@ npx expo start --dev-client
 
 Expo Go may start the JS, but SQLCipher is not available there (the queue DB is then only sandbox-protected) and
 permission/plist behaviour differs — do not use Expo Go for QA of attendance integrity.
+
+### Standalone Android release APK (no dev client, local Gradle)
+
+The app has no `expo-dev-client` dependency, so a release build embeds the JS bundle and runs on its own:
+
+```bash
+cd apps/mobile
+export EXPO_PUBLIC_API_URL=https://api.your-domain.example   # inlined into the bundle at build time (or put it in .env)
+export SAMAY_BUILD_NUMBER=1                                  # → android.versionCode / ios.buildNumber (must increase per upload)
+npx expo prebuild --platform android --clean
+cd android && ./gradlew assembleRelease
+# → android/app/build/outputs/apk/release/app-release.apk
+```
+
+- The generated `android/app/build.gradle` signs `release` with the **debug keystore** by default — fine for
+  internal sideload testing, NOT for Play. For Play, create an upload keystore and configure
+  `signingConfigs.release` (or use `eas build`, which manages credentials).
+- `android.package` = `com.digitalsolutionnepal.samay` (placeholder), `versionCode` = `SAMAY_BUILD_NUMBER`
+  (default 1), `version` = `SAMAY_APP_VERSION` (default 0.1.0).
+- If `EXPO_PUBLIC_API_URL` is `http://…` (e.g. a LAN API for testing), `expo-build-properties` enables
+  `usesCleartextTraffic` so the release build can reach it; with an `https://` URL cleartext stays disabled.
+- R8 minification / resource shrinking are left off (`expo-build-properties`) until a release has been verified.
 
 ### Internal testing
 
@@ -159,7 +181,7 @@ permission/plist behaviour differs — do not use Expo Go for QA of attendance i
 | `EXPO_OFFLINE=1 npx expo install --check` | "Dependencies are up to date" (offline mode validates against the SDK's bundled module list) |
 | `npx expo export --platform android` | bundles (Hermes bytecode, ~1570 modules incl. `@samay/core`) |
 | `npx expo export --platform ios` | bundles |
-| `npx expo prebuild --no-install` (then deleted) | AndroidManifest / Info.plist inspected as described under *Privacy* |
+| `npx expo prebuild --no-install` (run once before release-build support was added; output deleted) | AndroidManifest / Info.plist inspected as described under *Privacy*. The release-build changes (versionCode, expo-build-properties) were only checked with `expo config`, not prebuild/Gradle |
 
 **Not verified:** running on any emulator or physical device; actual GPS behaviour, camera scanning, SQLCipher
 encryption at runtime, SecureStore on specific OEM devices, deep-link opening, Nepali glyph rendering on real
