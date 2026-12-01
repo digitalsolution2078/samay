@@ -1,0 +1,44 @@
+-- Default plan catalogue (mirrors @samay/core DEFAULT_PLANS). Platform admins edit these rows; code never hardcodes prices.
+
+INSERT INTO plans (code,name,name_ne,monthly_price_paisa,annual_price_paisa,min_employees,max_employees,max_branches,trial_days,sort) VALUES ('free','Free','निःशुल्क',0,NULL,1,10,1,0,0) ON CONFLICT (code) DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.gps' FROM plans WHERE code = 'free' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.qr' FROM plans WHERE code = 'free' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.web' FROM plans WHERE code = 'free' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.offline' FROM plans WHERE code = 'free' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'idcards' FROM plans WHERE code = 'free' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'sos' FROM plans WHERE code = 'free' ON CONFLICT DO NOTHING;
+INSERT INTO plans (code,name,name_ne,monthly_price_paisa,annual_price_paisa,min_employees,max_employees,max_branches,trial_days,sort) VALUES ('business','Business','व्यवसाय',99900,NULL,11,100,NULL,0,1) ON CONFLICT (code) DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.gps' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.qr' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.web' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.offline' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'idcards' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'sos' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.selfie' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'branches.multiple' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'reports.advanced' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'reports.scheduled' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'integrations.api' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'integrations.webhooks' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'devices.biometric' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'certificates' FROM plans WHERE code = 'business' ON CONFLICT DO NOTHING;
+INSERT INTO plans (code,name,name_ne,monthly_price_paisa,annual_price_paisa,min_employees,max_employees,max_branches,trial_days,sort) VALUES ('enterprise','Enterprise','इन्टरप्राइज',NULL,NULL,101,NULL,NULL,0,2) ON CONFLICT (code) DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.gps' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.qr' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.web' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.offline' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'idcards' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'sos' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.selfie' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'attendance.face' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'branches.multiple' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'reports.advanced' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'reports.scheduled' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'integrations.api' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'integrations.webhooks' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'devices.biometric' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'certificates' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+INSERT INTO plan_features (plan_id, feature) SELECT id, 'support.priority' FROM plans WHERE code = 'enterprise' ON CONFLICT DO NOTHING;
+
+INSERT INTO system_settings (key, value) VALUES ('billing', '{"graceDays": 7, "vatRatePercent": 13, "invoicePrefix": "SMY"}') ON CONFLICT DO NOTHING;
+INSERT INTO system_settings (key, value) VALUES ('maintenance', '{"enabled": false, "message": null}') ON CONFLICT DO NOTHING;
