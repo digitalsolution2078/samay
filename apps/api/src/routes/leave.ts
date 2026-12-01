@@ -3,7 +3,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import type { PoolClient } from 'pg';
 import { bsFiscalYear, countLeaveDays, dateKeyToBs, leaveBalance, LeaveValidationError, localDateKey, parseDateKey, weekdayOfAd, bsToDateKey, daysInBsMonth, type DateKey } from '@samay/core';
 import { camel, camelAll } from '../db/pool';
-import { orgTx, selfTx } from '../lib/tx';
+import { orgTx, selfTx, withStatus } from '../lib/tx';
 import { can, employeeInScope, employeeScope, type OrgContext } from '../lib/context';
 import { audit, emitWebhook, notify } from '../lib/audit';
 import { badRequest, forbidden, notFound } from '../lib/errors';
@@ -101,7 +101,7 @@ export const leaveRoutes: FastifyPluginAsyncZod = async (app) => {
         [ctx.orgId, b.code, b.name, b.nameNe ?? null, b.paid, b.annualDays, b.accrual, b.carryForwardMax ?? null, b.allowHalfDay, b.allowNegative, b.countNonWorkingDays, b.documentRequiredAfterDays ?? null, b.approvalLevels, b.color ?? null],
       );
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'leave_type.created', targetType: 'leave_type', targetId: rows[0].id });
-      return reply.status(201).send(camel(rows[0]));
+      return withStatus(reply, 201, camel(rows[0]));
     }),
   );
 
@@ -202,7 +202,7 @@ export const leaveRoutes: FastifyPluginAsyncZod = async (app) => {
       for (const a of approvers) {
         await notify(c, { orgId: ctx.orgId, userId: a.user_id, kind: 'leave.requested', title: 'Leave request', body: `${days} day(s): ${b.reason.slice(0, 100)}`, data: { leaveRequestId: rows[0].id }, dedupeKey: `leave:${rows[0].id}` });
       }
-      return reply.status(201).send(camel(rows[0]));
+      return withStatus(reply, 201, camel(rows[0]));
     }),
   );
 

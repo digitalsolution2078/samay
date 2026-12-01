@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { withStatus } from '../lib/tx';
 import type { FastifyRequest } from 'fastify';
 import { registerYearData } from '@samay/core';
 import { camel, camelAll, withPlatform } from '../db/pool';
@@ -188,7 +189,7 @@ export const platformRoutes: FastifyPluginAsyncZod = async (app) => {
         [b.date, b.name, b.nameNe ?? null, b.kind, b.province ?? null, b.isOptional, b.status, b.source, a.userId],
       );
       await audit(c, { orgId: null, actorUserId: a.userId, actorKind: 'platform', action: 'platform.holiday_created', targetId: rows[0].id, meta: { status: b.status, source: b.source } });
-      return reply.status(201).send({ id: rows[0].id });
+      return withStatus(reply, 201, { id: rows[0].id });
     });
   });
 
@@ -268,7 +269,7 @@ export const platformRoutes: FastifyPluginAsyncZod = async (app) => {
     return withPlatform(db, async (c) => {
       const { rows } = await c.query('INSERT INTO announcements (org_id, title, body, published_at, created_by) VALUES (NULL,$1,$2,$3,$4) RETURNING id', [req.body.title, req.body.body, req.body.publish ? new Date() : null, a.userId]);
       await audit(c, { orgId: null, actorUserId: a.userId, actorKind: 'platform', action: 'platform.announcement', targetId: rows[0].id });
-      return reply.status(201).send({ id: rows[0].id });
+      return withStatus(reply, 201, { id: rows[0].id });
     });
   });
 

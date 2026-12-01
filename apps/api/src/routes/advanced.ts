@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { summarize, localDateKey } from '@samay/core';
 import { camel, camelAll, withOrg, withPlatform } from '../db/pool';
-import { orgTx, selfTx } from '../lib/tx';
+import { orgTx, selfTx, withStatus } from '../lib/tx';
 import { can, employeeInScope } from '../lib/context';
 import { audit, enqueueJob, notify } from '../lib/audit';
 import { AppError, badRequest, forbidden, notFound } from '../lib/errors';
@@ -34,7 +34,7 @@ export const advancedRoutes: FastifyPluginAsyncZod = async (app) => {
         ctx.orgId, e.id, serial, token, req.body.validUntil ?? null, ctx.userId,
       ]);
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'idcard.issued', targetType: 'employee', targetId: e.id });
-      return reply.status(201).send({ ...camel<Record<string, unknown>>(rows[0]), verifyUrl: `${config.PUBLIC_WEB_URL}/verify/id/${token}` });
+      return withStatus(reply, 201, { ...camel<Record<string, unknown>>(rows[0]), verifyUrl: `${config.PUBLIC_WEB_URL}/verify/id/${token}` });
     }),
   );
 
@@ -91,7 +91,7 @@ export const advancedRoutes: FastifyPluginAsyncZod = async (app) => {
         [ctx.orgId, e.id, number, token, b.periodStart, b.periodEnd, data, b.signatory, ctx.userId, b.supersedesId ?? null],
       );
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'certificate.issued', targetType: 'certificate', targetId: rows[0].id });
-      return reply.status(201).send({ ...camel<Record<string, unknown>>(rows[0]), verifyUrl: `${config.PUBLIC_WEB_URL}/verify/certificate/${token}` });
+      return withStatus(reply, 201, { ...camel<Record<string, unknown>>(rows[0]), verifyUrl: `${config.PUBLIC_WEB_URL}/verify/certificate/${token}` });
     }),
   );
 
@@ -139,7 +139,7 @@ export const advancedRoutes: FastifyPluginAsyncZod = async (app) => {
       }
       await c.query('UPDATE sos_events SET delivered_count = $3 WHERE org_id = $1 AND id = $2', [ctx.orgId, rows[0].id, receivers.length]);
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'sos.sent', targetType: 'sos', targetId: rows[0].id, meta: { receivers: receivers.length, locationShared: b.shareLocation && !!b.location } });
-      return reply.status(201).send({
+      return withStatus(reply, 201, {
         id: rows[0].id,
         deliveredTo: receivers.length,
         emergencyContact: emp.emergency_contact ?? null,
@@ -172,7 +172,7 @@ export const advancedRoutes: FastifyPluginAsyncZod = async (app) => {
         [ctx.orgId, req.body.name, prefix, hashToken(secret, config.TOKEN_PEPPER), req.body.scopes, req.body.expiresInDays ?? null, ctx.userId],
       );
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'api_key.created', targetType: 'api_key', targetId: rows[0].id, meta: { scopes: req.body.scopes } });
-      return reply.status(201).send({ ...camel<Record<string, unknown>>(rows[0]), secret, note: 'Store this key now. It cannot be shown again.' });
+      return withStatus(reply, 201, { ...camel<Record<string, unknown>>(rows[0]), secret, note: 'Store this key now. It cannot be shown again.' });
     }),
   );
 
@@ -200,7 +200,7 @@ export const advancedRoutes: FastifyPluginAsyncZod = async (app) => {
       const secret = `whsec_${randomToken(24)}`;
       const { rows } = await c.query('INSERT INTO webhook_endpoints (org_id, url, secret, events) VALUES ($1,$2,$3,$4) RETURNING id, url, events, active, created_at', [ctx.orgId, req.body.url, secret, req.body.events]);
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'webhook.created', targetType: 'webhook', targetId: rows[0].id });
-      return reply.status(201).send({ ...camel<Record<string, unknown>>(rows[0]), secret, signing: 'Header X-Samay-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "<t>.<body>">. Reject if |now − t| > 300s.' });
+      return withStatus(reply, 201, { ...camel<Record<string, unknown>>(rows[0]), secret, signing: 'Header X-Samay-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "<t>.<body>">. Reject if |now − t| > 300s.' });
     }),
   );
 
@@ -229,7 +229,7 @@ export const advancedRoutes: FastifyPluginAsyncZod = async (app) => {
         ctx.orgId, req.body.branchId ?? null, req.body.name, req.body.vendor, req.body.model ?? null, req.body.serial ?? null, key.slice(0, 17), hashToken(key, config.TOKEN_PEPPER),
       ]);
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'device.registered', targetType: 'device', targetId: rows[0].id });
-      return reply.status(201).send({ id: rows[0].id, deviceKey: key, note: 'Configure this key in the SAMAY gateway. It cannot be shown again.' });
+      return withStatus(reply, 201, { id: rows[0].id, deviceKey: key, note: 'Configure this key in the SAMAY gateway. It cannot be shown again.' });
     }),
   );
 
@@ -307,7 +307,7 @@ export const advancedRoutes: FastifyPluginAsyncZod = async (app) => {
       const { rows } = await c.query('INSERT INTO announcements (org_id, title, body, published_at, created_by) VALUES ($1,$2,$3,now(),$4) RETURNING id', [ctx.orgId, req.body.title, req.body.body, ctx.userId]);
       await enqueueJob(c, 'announcement.fanout', { orgId: ctx.orgId, announcementId: rows[0].id });
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'announcement.published', targetId: rows[0].id });
-      return reply.status(201).send({ id: rows[0].id });
+      return withStatus(reply, 201, { id: rows[0].id });
     }),
   );
 };

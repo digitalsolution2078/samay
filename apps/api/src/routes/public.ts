@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { withStatus } from '../lib/tx';
 import { adToBs, bsToAd, CalendarRangeError, daysInBsMonth, bsToDateKey, weekdayOfAd, isProvisionalYear, supportedBsRange } from '@samay/core';
 import { camelAll, withPlatform } from '../db/pool';
 import { requireUser } from '../lib/context';
@@ -101,6 +102,6 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       }
       return (await c.query('INSERT INTO support_tickets (org_id, user_id, subject, body) VALUES ($1,$2,$3,$4) RETURNING id', [req.body.orgId ?? null, a.userId, req.body.subject, req.body.body])).rows[0];
     });
-    return reply.status(201).send({ id: r.id });
+    return withStatus(reply, 201, { id: r.id });
   });
 };

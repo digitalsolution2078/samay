@@ -56,7 +56,7 @@ export async function applyVerifiedPayment(c: PoolClient, cfg: Config, paymentId
       p.org_id, number, p.id, base, end, subtotal, vat, subtotal + vat,
       { name: org.name, address: org.address, panVat: org.pan_vat, email: org.email },
       { name: 'Digital Solution Pvt. Ltd.', pan: cfg.SELLER_PAN ?? null, website: 'digitalsolutionnepal.com' },
-      [{ description: `SAMAY ${plan.name} plan — ${p.months} month(s)`, quantity: p.months, amountPaisa: subtotal }],
+      JSON.stringify([{ description: `SAMAY ${plan.name} plan — ${p.months} month(s)`, quantity: p.months, amountPaisa: subtotal }]),
     ],
   );
   await audit(c, { orgId: p.org_id, actorUserId, actorKind: actorUserId ? 'user' : 'system', action: 'billing.payment_completed', targetType: 'payment', targetId: p.id, meta: { provider: p.provider, amountPaisa: total, invoice: number } });

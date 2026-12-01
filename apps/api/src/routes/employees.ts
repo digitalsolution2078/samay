@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { bsToDateKey, isValidBs, normalizePhone, parseNumericDate, toCsv } from '@samay/core';
 import { camel, camelAll } from '../db/pool';
-import { orgTx, pageParams } from '../lib/tx';
+import { orgTx, pageParams, withStatus } from '../lib/tx';
 import { can, employeeInScope, employeeScope } from '../lib/context';
 import { audit, emitWebhook } from '../lib/audit';
 import { badRequest, forbidden, notFound } from '../lib/errors';
@@ -132,7 +132,7 @@ export const employeeRoutes: FastifyPluginAsyncZod = async (app) => {
       await c.query("INSERT INTO employee_history (org_id, employee_id, kind, to_value, created_by) VALUES ($1,$2,'created',$3,$4)", [ctx.orgId, rows[0].id, { branchId: b.branchId, designation: b.designation }, ctx.userId]);
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'employee.created', targetType: 'employee', targetId: rows[0].id });
       await emitWebhook(c, ctx.orgId, 'employee.created', { employeeId: rows[0].id, employeeCode: rows[0].employee_code, fullName: rows[0].full_name });
-      return reply.status(201).send(view(rows[0], true));
+      return withStatus(reply, 201, view(rows[0], true));
     }),
   );
 

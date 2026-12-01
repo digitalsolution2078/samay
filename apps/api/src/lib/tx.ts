@@ -31,3 +31,12 @@ export function pageParams(q: { page?: number; pageSize?: number }) {
   const page = Math.max(q.page ?? 1, 1);
   return { limit: pageSize, offset: (page - 1) * pageSize, page, pageSize };
 }
+
+/**
+ * Set the HTTP status and return the payload. Handlers must RETURN the body (never call reply.send inside a
+ * transaction callback) so the response is only sent after COMMIT.
+ */
+export function withStatus<T>(reply: { code(c: number): unknown }, status: number, body: T): T {
+  reply.code(status);
+  return body;
+}

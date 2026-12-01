@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { createDynamicQr, createStaticQr } from '@samay/core';
 import { camel, camelAll } from '../db/pool';
-import { orgTx } from '../lib/tx';
+import { orgTx, withStatus } from '../lib/tx';
 import { audit } from '../lib/audit';
 import { hmacSha256, nonce, randomToken } from '../lib/crypto';
 import { badRequest, notFound, paymentRequired } from '../lib/errors';
@@ -55,7 +55,7 @@ export const structureRoutes: FastifyPluginAsyncZod = async (app) => {
         await c.query('INSERT INTO branch_locations (org_id, branch_id, name, lat, lng, radius_m) VALUES ($1,$2,$3,$4,$5,$6)', [ctx.orgId, rows[0].id, l.name, l.lat, l.lng, l.radiusM]);
       }
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'branch.created', targetType: 'branch', targetId: rows[0].id });
-      return reply.status(201).send({ id: rows[0].id });
+      return withStatus(reply, 201, { id: rows[0].id });
     }),
   );
 
@@ -121,7 +121,7 @@ export const structureRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post('/departments', { schema: { tags: ['structure'], body: z.object({ name: z.string().trim().min(1).max(120), parentId: z.string().uuid().nullable().optional() }) } }, async (req, reply) =>
     orgTx(app, req, 'departments.manage', async (c, ctx) => {
       const { rows } = await c.query('INSERT INTO departments (org_id, name, parent_id) VALUES ($1,$2,$3) RETURNING *', [ctx.orgId, req.body.name, req.body.parentId ?? null]);
-      return reply.status(201).send(camel(rows[0]));
+      return withStatus(reply, 201, camel(rows[0]));
     }),
   );
 
@@ -156,7 +156,7 @@ export const structureRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post('/teams', { schema: { tags: ['structure'], body: z.object({ name: z.string().trim().min(1).max(120), departmentId: z.string().uuid().nullable().optional(), branchId: z.string().uuid().nullable().optional() }) } }, async (req, reply) =>
     orgTx(app, req, 'departments.manage', async (c, ctx) => {
       const { rows } = await c.query('INSERT INTO teams (org_id, name, department_id, branch_id) VALUES ($1,$2,$3,$4) RETURNING *', [ctx.orgId, req.body.name, req.body.departmentId ?? null, req.body.branchId ?? null]);
-      return reply.status(201).send(camel(rows[0]));
+      return withStatus(reply, 201, camel(rows[0]));
     }),
   );
 

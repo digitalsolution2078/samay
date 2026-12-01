@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { camel, camelAll } from '../db/pool';
-import { orgTx } from '../lib/tx';
+import { orgTx, withStatus } from '../lib/tx';
 import { can } from '../lib/context';
 import { audit } from '../lib/audit';
 import { badRequest, notFound } from '../lib/errors';
@@ -43,7 +43,7 @@ export const holidayRoutes: FastifyPluginAsyncZod = async (app) => {
         [ctx.orgId, b.branchId ?? null, b.date, b.name, b.nameNe ?? null, b.kind, b.province ?? null, b.isOptional, b.isWorkingDay, b.status, b.source ?? null, ctx.userId],
       );
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'holiday.created', targetType: 'holiday', targetId: rows[0].id });
-      return reply.status(201).send(camel(rows[0]));
+      return withStatus(reply, 201, camel(rows[0]));
     }),
   );
 

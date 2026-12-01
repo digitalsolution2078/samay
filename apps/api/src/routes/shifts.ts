@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { ATTENDANCE_METHODS, normalizePolicy, parseHm } from '@samay/core';
 import { camel, camelAll } from '../db/pool';
-import { orgTx } from '../lib/tx';
+import { orgTx, withStatus } from '../lib/tx';
 import { audit } from '../lib/audit';
 import { badRequest, notFound } from '../lib/errors';
 
@@ -91,7 +91,7 @@ export const shiftRoutes: FastifyPluginAsyncZod = async (app) => {
         [ctx.orgId, b.name, b.kind, JSON.stringify(b.segments), b.workdays, b.requiredMinutes ?? null, b.flexWindow ?? null, b.color ?? null],
       );
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'shift.created', targetType: 'shift', targetId: rows[0].id });
-      return reply.status(201).send(camel(rows[0]));
+      return withStatus(reply, 201, camel(rows[0]));
     }),
   );
 
@@ -129,7 +129,7 @@ export const shiftRoutes: FastifyPluginAsyncZod = async (app) => {
         await c.query('INSERT INTO shift_assignments (org_id, employee_id, shift_id, effective_from, effective_to) VALUES ($1,$2,$3,$4,$5)', [ctx.orgId, e, b.shiftId, b.effectiveFrom, b.effectiveTo ?? null]);
       }
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'shift.assigned', meta: { count: b.employeeIds.length, shiftId: b.shiftId } });
-      return reply.status(201).send({ created: b.employeeIds.length });
+      return withStatus(reply, 201, { created: b.employeeIds.length });
     }),
   );
 
@@ -163,7 +163,7 @@ export const shiftRoutes: FastifyPluginAsyncZod = async (app) => {
       const cfg = normalizePolicy({ rules: req.body.rules as never, verification: req.body.verification as never, locationRetentionDays: req.body.locationRetentionDays, selfieRetentionDays: req.body.selfieRetentionDays });
       const { rows } = await c.query('INSERT INTO attendance_policies (org_id, name) VALUES ($1,$2) RETURNING id', [ctx.orgId, req.body.name]);
       await c.query('INSERT INTO attendance_policy_versions (org_id, policy_id, version, config, created_by) VALUES ($1,$2,1,$3,$4)', [ctx.orgId, rows[0].id, cfg, ctx.userId]);
-      return reply.status(201).send({ id: rows[0].id, version: 1, config: cfg });
+      return withStatus(reply, 201, { id: rows[0].id, version: 1, config: cfg });
     }),
   );
 

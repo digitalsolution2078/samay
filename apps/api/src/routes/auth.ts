@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { withStatus } from '../lib/tx';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { normalizePhone } from '@samay/core';
 import { hashPassword, hashToken, numericCode, randomToken, safeEqual, sha256, verifyPassword } from '../lib/crypto';
@@ -59,7 +60,7 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     const user = rows[0];
     await sendEmailToken(user.id, em, 'verify_email');
     const s = await issueSession(app, req, user.id, req.body.device);
-    return reply.status(201).send({ token: s.token, expiresAt: s.expiresAt, user: userOut(user, true) });
+    return withStatus(reply, 201, { token: s.token, expiresAt: s.expiresAt, user: userOut(user, true) });
   });
 
   app.post('/auth/login', {

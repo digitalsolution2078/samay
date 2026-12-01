@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { ATTENDANCE_METHODS, allowedActions, currentState, localDateKey, addDaysToKey } from '@samay/core';
 import { camel, withOrg } from '../db/pool';
-import { orgTx, selfTx, pageParams } from '../lib/tx';
+import { orgTx, selfTx, pageParams, withStatus } from '../lib/tx';
 import { can, employeeInScope, employeeScope, orgContext } from '../lib/context';
 import { audit, notify } from '../lib/audit';
 import { AppError, badRequest, forbidden, notFound } from '../lib/errors';
@@ -113,7 +113,7 @@ export const attendanceRoutes: FastifyPluginAsyncZod = async (app) => {
         { ...(req.body as RecordInput), deviceTime },
       ),
     );
-    return reply.status(res.duplicate ? 200 : 201).send({ duplicate: res.duplicate, state: res.state, allowedActions: allowedActions(res.state), event: publicEvent(res.event, true) });
+    return withStatus(reply, res.duplicate ? 200 : 201, { duplicate: res.duplicate, state: res.state, allowedActions: allowedActions(res.state), event: publicEvent(res.event, true) });
   });
 
   /**
@@ -240,7 +240,7 @@ export const attendanceRoutes: FastifyPluginAsyncZod = async (app) => {
         { clientEventId: req.body.clientEventId, type: req.body.type, method: 'manual', note: req.body.note },
       );
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'attendance.manual', targetType: 'employee', targetId: emp.id, meta: { type: req.body.type, note: req.body.note } });
-      return reply.status(res.duplicate ? 200 : 201).send({ event: publicEvent(res.event, false), state: res.state });
+      return withStatus(reply, res.duplicate ? 200 : 201, { event: publicEvent(res.event, false), state: res.state });
     }),
   );
 

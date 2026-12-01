@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { buildSessions, addDaysToKey, type EngineEvent } from '@samay/core';
 import { camelAll } from '../db/pool';
-import { orgTx, selfTx } from '../lib/tx';
+import { orgTx, selfTx, withStatus } from '../lib/tx';
 import { can, employeeInScope, employeeScope } from '../lib/context';
 import { audit, emitWebhook, notify } from '../lib/audit';
 import { badRequest, forbidden, notFound } from '../lib/errors';
@@ -51,7 +51,7 @@ export const correctionRoutes: FastifyPluginAsyncZod = async (app) => {
       for (const a of approvers) {
         await notify(c, { orgId: ctx.orgId, userId: a.user_id, kind: 'correction.requested', title: 'Attendance correction requested', body: b.reason.slice(0, 140), data: { correctionId: rows[0].id }, dedupeKey: `corr:${rows[0].id}` });
       }
-      return reply.status(201).send({ id: rows[0].id, status: 'pending' });
+      return withStatus(reply, 201, { id: rows[0].id, status: 'pending' });
     }),
   );
 

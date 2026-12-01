@@ -115,7 +115,8 @@ export async function computeDays(
       const isWeeklyOff = !isWorkingOverride && opts.weeklyOff.includes(weekdayOfAd(parseDateKey(date)));
 
       let leave: 'full' | 'half' | null = null;
-      for (const l of empLeaves) {
+      // Leave never consumes holidays / weekly offs in attendance status (they show as holiday / weekly off).
+      for (const l of isHoliday || isWeeklyOff ? [] : empLeaves) {
         if (l.start_date <= date && l.end_date >= date) {
           const half = (date === l.start_date && l.start_half) || (date === l.end_date && l.end_half);
           leave = half ? 'half' : 'full';

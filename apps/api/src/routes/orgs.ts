@@ -3,7 +3,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { ALL_PERMISSIONS, isValidTimezone, normalizePhone } from '@samay/core';
 import { requireUser } from '../lib/context';
 import { withOrg, withPlatform, camel, camelAll } from '../db/pool';
-import { orgTx } from '../lib/tx';
+import { orgTx, withStatus } from '../lib/tx';
 import { audit } from '../lib/audit';
 import { AppError, badRequest, conflict, forbidden, notFound } from '../lib/errors';
 import { hashToken, orgCode, randomToken } from '../lib/crypto';
@@ -41,7 +41,7 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
       createOrganization(c, a.userId, { ...req.body, ownerName: u.full_name, ownerEmail: u.email, ownerPhone: u.phone }, req.ip),
     );
     await db.app.query('UPDATE user_preferences SET last_org_id = $2 WHERE user_id = $1', [a.userId, res.orgId]);
-    return reply.status(201).send({ id: res.orgId, code: res.code });
+    return withStatus(reply, 201, { id: res.orgId, code: res.code });
   });
 
   app.get('/org', { schema: { tags: ['organizations'] } }, async (req) =>
@@ -128,7 +128,7 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
          ON CONFLICT (org_id, user_id) WHERE status = 'pending' DO UPDATE SET message = EXCLUDED.message RETURNING id`,
         [org.id, a.userId, req.body.message ?? null],
       );
-      return reply.status(202).send({ requestId: rows[0].id, organization: { name: org.name }, status: 'pending' });
+      return withStatus(reply, 202, { requestId: rows[0].id, organization: { name: org.name }, status: 'pending' });
     });
   });
 
@@ -220,7 +220,7 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
       if (b.send && b.email) await messenger.send({ channel: 'email', to: b.email, template: 'invitation', vars: { link, org: ctx.org.name } });
       if (b.send && phone) await messenger.send({ channel: 'sms', to: phone, template: 'invitation', vars: { link, org: ctx.org.name } });
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'invitation.created', targetType: 'invitation', targetId: rows[0].id, meta: { role: role.key, maxUses: b.maxUses } });
-      return reply.status(201).send({ id: rows[0].id, link, token, expiresAt: rows[0].expires_at });
+      return withStatus(reply, 201, { id: rows[0].id, link, token, expiresAt: rows[0].expires_at });
     }),
   );
 
@@ -369,7 +369,7 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
         req.body.permissions,
       ]);
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'role.created', targetType: 'role', targetId: rows[0].id, meta: { permissions: req.body.permissions } });
-      return reply.status(201).send(rows[0]);
+      return withStatus(reply, 201, rows[0]);
     }),
   );
 

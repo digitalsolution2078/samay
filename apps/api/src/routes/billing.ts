@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { camelAll } from '../db/pool';
 import { withPlatform } from '../db/pool';
-import { orgTx } from '../lib/tx';
+import { orgTx, withStatus } from '../lib/tx';
 import { audit } from '../lib/audit';
 import { AppError, badRequest, notFound } from '../lib/errors';
 import { entitlements } from '../services/orgs';
@@ -117,12 +117,12 @@ export const billingRoutes: FastifyPluginAsyncZod = async (app) => {
       body: z.object({ name: z.string().trim().min(2).max(120), email: z.string().email(), phone: z.string().max(20).optional(), company: z.string().trim().min(2).max(160), employeeCount: z.number().int().min(1).max(1_000_000).optional(), message: z.string().max(2000).optional(), website: z.string().max(0).optional() }),
     },
   }, async (req, reply) => {
-    if (req.body.website) return reply.status(202).send({ ok: true }); // honeypot
+    if (req.body.website) return withStatus(reply, 202, { ok: true }); // honeypot
     await withPlatform(db, (c) =>
       c.query('INSERT INTO enterprise_inquiries (name, email, phone, company, employee_count, message) VALUES ($1,$2,$3,$4,$5,$6)', [
         req.body.name, req.body.email, req.body.phone ?? null, req.body.company, req.body.employeeCount ?? null, req.body.message ?? null,
       ]),
     );
-    return reply.status(202).send({ ok: true });
+    return withStatus(reply, 202, { ok: true });
   });
 };
