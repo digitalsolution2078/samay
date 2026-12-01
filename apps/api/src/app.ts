@@ -9,7 +9,7 @@ import type { Config } from './config';
 import type { Db } from './db/pool';
 import { AppError } from './lib/errors';
 import type { Messenger } from './lib/messenger';
-import { hashToken } from './lib/crypto';
+import { hashToken, sha256 } from './lib/crypto';
 import type { Auth } from './lib/context';
 import { authRoutes } from './routes/auth';
 import { meRoutes } from './routes/me';
@@ -69,7 +69,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     allowedHeaders: ['authorization', 'content-type', 'x-org-id', 'x-api-key', 'x-device-key', 'idempotency-key', 'x-device-id', 'x-app-version', 'x-device-time'],
   });
   if (deps.rateLimit !== false) {
-    await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
+    await app.register(rateLimit, {
+      global: true,
+      max: 300,
+      timeWindow: '1 minute',
+      // Offices in Nepal commonly share one NAT IP: key authenticated traffic per credential, anonymous traffic per IP.
+      keyGenerator: (req) => {
+        const cred = req.headers.authorization ?? (req.headers['x-api-key'] as string | undefined) ?? (req.headers['x-device-key'] as string | undefined);
+        return cred ? `cred:${sha256(cred).slice(0, 24)}` : `ip:${req.ip}`;
+      },
+    });
   }
 
   await app.register(swagger, {

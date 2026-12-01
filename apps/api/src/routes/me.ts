@@ -36,7 +36,8 @@ export const meRoutes: FastifyPluginAsyncZod = async (app) => {
           [a.userId],
         )
       ).rows;
-      const pending = (await c.query("SELECT count(*)::int AS n FROM join_requests WHERE user_id = $1 AND status = 'pending'", [a.userId]).catch(() => ({ rows: [{ n: 0 }] }))).rows[0].n;
+      // join_requests are tenant-scoped; this narrow privileged count is limited to the caller's own requests.
+      const pending = await withPlatform(db, async (p) => (await p.query("SELECT count(*)::int AS n FROM join_requests WHERE user_id = $1 AND status = 'pending'", [a.userId])).rows[0].n as number);
       return {
         user: { id: u.id, email: u.email, emailVerified: !!u.email_verified_at, phone: u.phone, phoneVerified: !!u.phone_verified_at, fullName: u.full_name, avatarUrl: u.avatar_url, platformRole: u.platform_role, createdAt: u.created_at },
         preferences: p ? camel(p) : null,

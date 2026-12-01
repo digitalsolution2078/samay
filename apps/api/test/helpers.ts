@@ -35,14 +35,14 @@ export interface Ctx {
   fake: FakeProvider;
 }
 
-export async function makeApp(start = '2026-12-01T04:15:00Z'): Promise<Ctx> {
+export async function makeApp(start = '2026-12-01T04:15:00Z', opts: { rateLimit?: boolean } = {}): Promise<Ctx> {
   const config = loadConfig({ ...process.env, NODE_ENV: 'test', DATABASE_URL_APP: TEST_URLS.app, DATABASE_URL_PLATFORM: TEST_URLS.platform, DATABASE_URL_OWNER: TEST_URLS.owner });
   const db = createDb({ app: TEST_URLS.app, platform: TEST_URLS.platform });
   const outbox = new DevOutbox();
   const clock = { now: new Date(start) };
   const fake = new FakeProvider();
   const payments: PaymentProviders = { khalti: fake };
-  const app = await buildApp({ config, db, messenger: outbox, payments, now: () => clock.now, rateLimit: false, logger: process.env.DEBUG_LOG === '1' });
+  const app = await buildApp({ config, db, messenger: outbox, payments, now: () => clock.now, rateLimit: opts.rateLimit ?? false, logger: process.env.DEBUG_LOG === '1' });
   await app.ready();
   return { app, db, outbox, clock, fake };
 }
