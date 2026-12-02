@@ -243,3 +243,15 @@ Other
 6. `/attendance/me/today` does not expose `outsideAction` / `uncertainAction`, so the client cannot say in
    advance whether "outside" will be rejected or sent to review (the app shows a preview and lets the server decide).
 7. Push notifications are not wired (no `expo-notifications`; `POST /v1/me/push-tokens` unused).
+
+## Local Android APK build (verified 2026-12-02)
+Produces an internal-test APK (debug-signed) without EAS:
+```bash
+# prerequisites: JDK 17 + JDK 21, Android cmdline-tools at $ANDROID_HOME (Gradle installs SDK/NDK pieces itself)
+cd apps/mobile
+EXPO_PUBLIC_API_URL=https://api.your-server.example npx expo prebuild --platform android --clean
+cd android && ./gradlew assembleRelease -Porg.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64 \
+  -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+# → android/app/build/outputs/apk/release/app-release.apk
+```
+The server address can also be changed inside the app (sign-in screen → Server address), so one test APK works with any SAMAY server. For Play Store releases, sign with your upload key (EAS Build or a keystore in `android/app`).
