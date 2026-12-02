@@ -2,10 +2,13 @@
 FROM node:22-alpine AS build
 WORKDIR /repo
 RUN corepack enable
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY packages/core/package.json packages/core/
 COPY apps/api/package.json apps/api/
-RUN pnpm install --frozen-lockfile --filter @samay/api...
+# Optional extra CA for builds behind a TLS-inspecting proxy: docker build --secret id=extra_ca,src=ca.pem …
+# (not needed on a normal server; never stored in the image)
+RUN --mount=type=secret,id=extra_ca,required=false NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca corepack prepare pnpm@10.28.0 --activate && \
+    NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca pnpm install --frozen-lockfile --filter @samay/api...
 COPY packages/core packages/core
 COPY apps/api apps/api
 RUN pnpm --filter @samay/api build && pnpm deploy --filter @samay/api --prod --legacy /out

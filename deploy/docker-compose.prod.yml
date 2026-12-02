@@ -1,0 +1,90 @@
+# SAMAY production stack for a single VPS. Use deploy/install.sh (it creates deploy/.env with strong secrets).
+name: samay
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD}
+      SAMAY_OWNER_PASSWORD: ${SAMAY_OWNER_PASSWORD}
+      SAMAY_APP_PASSWORD: ${SAMAY_APP_PASSWORD}
+      SAMAY_PLATFORM_PASSWORD: ${SAMAY_PLATFORM_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d samay']
+      interval: 5s
+      retries: 20
+
+  migrate:
+    image: samay-api:${SAMAY_VERSION:-latest}
+    build: { context: .., dockerfile: apps/api/Dockerfile }
+    command: ['node', 'dist/db/migrate.js']
+    environment: &apienv
+      NODE_ENV: production
+      PORT: '4000'
+      DATABASE_URL_OWNER: postgres://samay_owner:${SAMAY_OWNER_PASSWORD}@db:5432/samay
+      DATABASE_URL_APP: postgres://samay_app:${SAMAY_APP_PASSWORD}@db:5432/samay
+      DATABASE_URL_PLATFORM: postgres://samay_platform:${SAMAY_PLATFORM_PASSWORD}@db:5432/samay
+      TOKEN_PEPPER: ${TOKEN_PEPPER}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL}
+      PUBLIC_API_URL: https://${API_HOST}
+      CORS_ORIGINS: ${PUBLIC_WEB_URL}
+      SMS_PROVIDER: ${SMS_PROVIDER:-}
+      SMS_API_TOKEN: ${SMS_API_TOKEN:-}
+      SMS_FROM: ${SMS_FROM:-}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-}
+      EMAIL_API_KEY: ${EMAIL_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-SAMAY <no-reply@example.com>}
+      KHALTI_SECRET_KEY: ${KHALTI_SECRET_KEY:-}
+      ESEWA_PRODUCT_CODE: ${ESEWA_PRODUCT_CODE:-}
+      ESEWA_SECRET_KEY: ${ESEWA_SECRET_KEY:-}
+      SELLER_PAN: ${SELLER_PAN:-}
+    depends_on: { db: { condition: service_healthy } }
+    restart: 'no'
+
+  api:
+    image: samay-api:${SAMAY_VERSION:-latest}
+    restart: unless-stopped
+    environment: *apienv
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4000/health || exit 1']
+      interval: 10s
+      retries: 10
+
+  worker:
+    image: samay-api:${SAMAY_VERSION:-latest}
+    command: ['node', 'dist/worker.js']
+    restart: unless-stopped
+    environment: *apienv
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  web:
+    image: samay-web:${SAMAY_VERSION:-latest}
+    build: { context: .., dockerfile: apps/web/Dockerfile }
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:4000
+      NODE_ENV: production
+    depends_on: { api: { condition: service_healthy } }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      API_HOST: ${API_HOST}
+      WEB_HOST: ${WEB_HOST}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, web]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

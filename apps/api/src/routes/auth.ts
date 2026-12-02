@@ -46,7 +46,14 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
       purpose === 'verify_email' ? '3 days' : '1 hour',
     ]);
     const path = purpose === 'verify_email' ? 'verify-email' : 'reset-password';
-    await messenger.send({ channel: 'email', to, template: purpose, vars: { link: `${config.PUBLIC_WEB_URL}/${path}?token=${token}` } });
+    try {
+      await messenger.send({ channel: 'email', to, template: purpose, vars: { link: `${config.PUBLIC_WEB_URL}/${path}?token=${token}` } });
+      return true;
+    } catch (e) {
+      // Best effort: sign-up must not fail because email delivery is down; the user can request a resend.
+      app.log.warn({ msg: 'email delivery failed', template: purpose, error: (e as Error).message });
+      return false;
+    }
   }
 
   app.post('/auth/register', {
@@ -107,7 +114,13 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
       hashToken(code, pepper),
       OTP_TTL_MIN,
     ]);
-    await messenger.send({ channel: 'sms', to: p.e164, template: 'otp', vars: { code } });
+    try {
+      await messenger.send({ channel: 'sms', to: p.e164, template: 'otp', vars: { code } });
+    } catch (e) {
+      await db.app.query('UPDATE otp_challenges SET consumed_at = now() WHERE destination = $1 AND consumed_at IS NULL', [p.e164]);
+      app.log.warn({ msg: 'sms delivery failed', error: (e as Error).message });
+      throw new AppError(503, 'sms_unavailable', 'SMS sign-in is temporarily unavailable. Sign in with email instead.');
+    }
     return { ok: true, expiresInSeconds: OTP_TTL_MIN * 60 };
   });
 

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const securityHeaders = [
@@ -10,6 +11,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@samay/core'],
+  // Self-contained server bundle for Docker/VPS deploys (ignored by Vercel).
+  output: 'standalone',
+  outputFileTracingRoot: path.join(__dirname, '../..'),
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {

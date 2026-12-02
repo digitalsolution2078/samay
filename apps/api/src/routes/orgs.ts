@@ -217,10 +217,16 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
         [ctx.orgId, b.email ?? null, phone ?? null, role.id, b.employeeId ?? null, hashToken(token, pepper), b.expiresInDays, b.maxUses, ctx.userId],
       );
       const link = `${config.PUBLIC_WEB_URL}/join?invite=${token}`;
-      if (b.send && b.email) await messenger.send({ channel: 'email', to: b.email, template: 'invitation', vars: { link, org: ctx.org.name } });
-      if (b.send && phone) await messenger.send({ channel: 'sms', to: phone, template: 'invitation', vars: { link, org: ctx.org.name } });
+      let delivered = false;
+      try {
+        if (b.send && b.email) await messenger.send({ channel: 'email', to: b.email, template: 'invitation', vars: { link, org: ctx.org.name } });
+        if (b.send && phone) await messenger.send({ channel: 'sms', to: phone, template: 'invitation', vars: { link, org: ctx.org.name } });
+        delivered = b.send && !!(b.email || phone);
+      } catch (e) {
+        app.log.warn({ msg: 'invitation delivery failed', error: (e as Error).message }); // the link is still returned to share manually
+      }
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'invitation.created', targetType: 'invitation', targetId: rows[0].id, meta: { role: role.key, maxUses: b.maxUses } });
-      return withStatus(reply, 201, { id: rows[0].id, link, token, expiresAt: rows[0].expires_at });
+      return withStatus(reply, 201, { id: rows[0].id, link, token, expiresAt: rows[0].expires_at, delivered });
     }),
   );
 

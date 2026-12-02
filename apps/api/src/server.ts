@@ -1,12 +1,12 @@
 import { buildApp } from './app';
 import { loadConfig } from './config';
 import { createDb } from './db/pool';
-import { DevOutbox, UnconfiguredMessenger } from './lib/messenger';
+import { createMessenger } from './lib/providers';
 import { createPaymentProviders } from './services/payments';
 
 const config = loadConfig();
 const db = createDb({ app: config.DATABASE_URL_APP, platform: config.DATABASE_URL_PLATFORM });
-const messenger = config.NODE_ENV === 'production' && !config.SMS_PROVIDER && !config.EMAIL_PROVIDER ? new UnconfiguredMessenger() : new DevOutbox();
+const messenger = createMessenger(config);
 
 const app = await buildApp({ config, db, messenger, payments: createPaymentProviders(config) });
 
