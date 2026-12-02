@@ -48,6 +48,7 @@ services:
     image: samay-api:${SAMAY_VERSION:-latest}
     restart: unless-stopped
     environment: *apienv
+    ports: ['127.0.0.1:${API_LOCAL_PORT:-4100}:4000']
     depends_on: { migrate: { condition: service_completed_successfully } }
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4000/health || exit 1']
@@ -68,10 +69,13 @@ services:
     environment:
       API_URL: http://api:4000
       NODE_ENV: production
+    ports: ['127.0.0.1:${WEB_LOCAL_PORT:-3100}:3000']
     depends_on: { api: { condition: service_healthy } }
 
+  # Only started when ports 80/443 are free (profile "caddy"); otherwise an existing Nginx fronts SAMAY.
   caddy:
     image: caddy:2-alpine
+    profiles: ['caddy']
     restart: unless-stopped
     ports: ['80:80', '443:443']
     environment:

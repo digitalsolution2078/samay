@@ -7,21 +7,23 @@ Tested locally with the exact images in this folder (all services healthy; brows
 - Ports **80 and 443** open to the internet.
 - An email address for Let's Encrypt notices.
 
-## Install (≈10 minutes)
+## Install (≈10 minutes, one command)
+In Hostinger hPanel → **VPS** → your server → **Browser terminal** (or SSH as root), paste:
 ```bash
-sudo apt-get update && sudo apt-get install -y git
-git clone https://github.com/digitalsolution2078/samay.git && cd samay
-git checkout claude/bold-heisenberg-mvnpx8
-cd deploy && sudo ./install.sh --email you@example.com
+curl -fsSL https://raw.githubusercontent.com/digitalsolution2078/samay/claude/bold-heisenberg-mvnpx8/deploy/bootstrap-vps.sh | bash -s -- --email you@example.com
 ```
-Without a domain it serves:
-- Website: `https://app-<your-ip-with-dashes>.sslip.io`
-- API: `https://api-<your-ip-with-dashes>.sslip.io` (health: `/health`, docs: `/docs`)
+It clones SAMAY into `/opt/samay` and runs `deploy/install.sh`, which:
+- installs Docker if missing and generates secrets into `/opt/samay/deploy/.env` (chmod 600);
+- runs SAMAY's API and website on **127.0.0.1 only** (free ports chosen automatically);
+- if ports 80/443 are free: starts its own Caddy for automatic HTTPS;
+- if **Nginx** already serves other sites: adds one file `/etc/nginx/sites-available/samay.conf` for SAMAY's hostnames, runs `nginx -t` before reloading (and removes only its own file if the test fails), then requests Let's Encrypt certificates for SAMAY's hostnames with certbot. Existing sites are not modified;
+- anything else on 80/443: prints the two upstreams to add to your proxy.
 
-With your own domain (point both DNS A records at the server first):
+Without a domain the addresses are `https://app-<ip-with-dashes>.sslip.io` (website) and `https://api-<ip-with-dashes>.sslip.io` (API). With your own domain (DNS A records pointing to the server first):
 ```bash
-sudo ./install.sh --email you@example.com --api-host api.samay.example.com --web-host samay.example.com
+curl -fsSL https://raw.githubusercontent.com/digitalsolution2078/samay/claude/bold-heisenberg-mvnpx8/deploy/bootstrap-vps.sh | bash -s -- --email you@example.com --api-host api.samay.example.com --web-host samay.example.com
 ```
+Re-running the same command later updates SAMAY (pulls the branch, rebuilds, migrates) and keeps the existing secrets and data.
 
 ## After installing
 1. Open the website → **Create Free Organization**.
@@ -40,7 +42,7 @@ sudo ./install.sh --email you@example.com --api-host api.samay.example.com --web
 |---|---|
 | Status | `docker compose -f docker-compose.prod.yml ps` |
 | Logs | `docker compose -f docker-compose.prod.yml logs -f api` |
-| Update | `git pull && docker compose -f docker-compose.prod.yml --env-file .env up -d --build` (migrations run automatically) |
+| Update | re-run the install command above (or `cd /opt/samay && git pull && cd deploy && docker compose -f docker-compose.prod.yml --env-file .env up -d --build`) |
 | Backup | `docker compose -f docker-compose.prod.yml exec db pg_dump -U postgres -Fc samay > samay-$(date +%F).dump` |
 | Restore | `docker compose -f docker-compose.prod.yml exec -T db pg_restore -U postgres -d samay --clean < file.dump` |
 
