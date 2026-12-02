@@ -9,7 +9,8 @@ import type { Config } from './config';
 import type { Db } from './db/pool';
 import { AppError } from './lib/errors';
 import type { Messenger } from './lib/messenger';
-import { hashToken, sha256 } from './lib/crypto';
+import { hashToken, safeEqual, sha256 } from './lib/crypto';
+import { dailyMaintenance, deliverWebhooks, processJobs } from './jobs/worker';
 import type { Auth } from './lib/context';
 import { authRoutes } from './routes/auth';
 import { meRoutes } from './routes/me';
@@ -38,6 +39,8 @@ export interface AppDeps {
   now?: () => Date;
   rateLimit?: boolean;
   logger?: boolean;
+  /** Enables GET /v1/internal/cron (serverless replacement for the worker). Called with `Authorization: Bearer <secret>`. */
+  cronSecret?: string;
 }
 
 declare module 'fastify' {
@@ -99,6 +102,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   // ---- authentication: Bearer session or X-Api-Key
   app.addHook('onRequest', async (req) => {
+    if (req.url.startsWith('/v1/internal/cron')) return; // authenticated by its own shared secret
     req.auth = await resolveAuth(app, req.headers.authorization, req.headers['x-api-key']);
   });
 
@@ -118,6 +122,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     req.log.error(err);
     return reply.status(500).send({ error: { code: 'internal', message: 'Internal server error' } });
   });
+
+  if (deps.cronSecret && deps.cronSecret.length >= 16) {
+    const secret = deps.cronSecret;
+    app.get('/v1/internal/cron', { schema: { hide: true } }, async (req, reply) => {
+      const auth = req.headers.authorization ?? '';
+      if (!safeEqual(auth, `Bearer ${secret}`)) return reply.status(401).send({ error: { code: 'unauthorized', message: 'Invalid cron secret' } });
+      const opts = { db: deps.db, workerId: 'cron' };
+      const jobs = await processJobs(opts, 200);
+      const webhooks = await deliverWebhooks(opts, 100);
+      const maintenance = await dailyMaintenance(opts);
+      return { jobs, webhooks, maintenance };
+    });
+  }
 
   app.get('/health', { schema: { hide: true } }, async () => {
     await deps.db.app.query('SELECT 1');

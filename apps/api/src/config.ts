@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 
 const csv = z
@@ -33,8 +34,30 @@ const schema = z.object({
 
 export type Config = z.infer<typeof schema>;
 
+/**
+ * Managed Postgres (Neon via the Vercel integration) provides one owner connection string (DATABASE_URL,
+ * DATABASE_URL_UNPOOLED). SAMAY's two least-privilege runtime roles are derived from it: same host/database,
+ * role passwords = HMAC(DB_ROLE_SECRET, role). Roles are created by `db/bootstrap` at deploy time.
+ */
+export function deriveManagedDbUrls(env: NodeJS.ProcessEnv): Record<string, string> {
+  const owner = env.DATABASE_URL_UNPOOLED ?? env.DATABASE_URL;
+  const pooled = env.DATABASE_URL ?? owner;
+  if (!owner || !pooled || !env.DB_ROLE_SECRET || env.DATABASE_URL_APP) return {};
+  const withRole = (base: string, role: string) => {
+    const u = new URL(base);
+    u.username = role;
+    u.password = createHmac('sha256', env.DB_ROLE_SECRET!).update(role).digest('hex');
+    return u.toString();
+  };
+  return { DATABASE_URL_OWNER: owner, DATABASE_URL_APP: withRole(pooled, 'samay_app'), DATABASE_URL_PLATFORM: withRole(pooled, 'samay_platform') };
+}
+
+export function rolePassword(secret: string, role: string): string {
+  return createHmac('sha256', secret).update(role).digest('hex');
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const cfg = schema.parse(env);
+  const cfg = schema.parse({ ...env, ...deriveManagedDbUrls(env) });
   if (cfg.NODE_ENV === 'production') {
     if (cfg.TOKEN_PEPPER.startsWith('change-me')) throw new Error('TOKEN_PEPPER must be set in production');
     if (cfg.DATABASE_URL_APP.includes('_dev@')) throw new Error('Production database credentials are not configured');

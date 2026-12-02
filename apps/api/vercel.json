@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter @samay/api...",
+  "buildCommand": "pnpm build && if [ -n \"$DATABASE_URL\" ] && [ -n \"$DB_ROLE_SECRET\" ]; then node dist/db/bootstrap.js; else echo \"No database attached yet: skipping bootstrap\"; fi",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/v1/internal/cron",
+      "schedule": "15 0 * * *"
+    }
+  ]
+}
