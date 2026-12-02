@@ -1,28 +1,29 @@
 /**
  * SAMAY design tokens.
  *
- * ⚠️ PROVISIONAL BRAND COLORS. The official Digital Solution Pvt. Ltd. palette could not be
- * retrieved (digitalsolutionnepal.com was unreachable from the build environment). The `brand`
- * values below are neutral placeholders chosen for accessibility (WCAG AA on white/dark), NOT
- * the official brand. Replace `brand.*` with the official values; every surface derives from them.
+ * Brand colours are taken from the official Digital Solution Pvt. Ltd. website design system
+ * (digitalsolutionnepal.com CSS custom properties, retrieved 2026-12-02):
+ *   --brand #5B2CA0 / #55239A, --brand-dark #45217C / #3F1675, --brand-light #7C42CC,
+ *   --brand-soft #F4EFFB / #F2EBFC, --brand-soft-border #E3D7F4, accent #F97316 (hover #EA580C), ink #1E1338.
+ * Intermediate tints (100, 300) are interpolated for UI states. Change colours here only.
  */
-export const BRAND_IS_PROVISIONAL = true;
+export const BRAND_IS_PROVISIONAL = false;
 
 export const palette = {
   brand: {
-    50: '#EEF4FF',
-    100: '#D9E6FF',
-    200: '#B3CCFF',
-    300: '#7FA8F5',
-    400: '#4C82E6',
-    500: '#2563CF', // primary (provisional)
-    600: '#1B4FAD',
-    700: '#163F8A',
-    800: '#12316B',
-    900: '#0D234D',
+    50: '#F4EFFB',
+    100: '#EBE1F8',
+    200: '#E3D7F4',
+    300: '#A784DE',
+    400: '#7C42CC',
+    500: '#5B2CA0', // primary
+    600: '#55239A',
+    700: '#45217C',
+    800: '#3F1675',
+    900: '#1E1338',
   },
-  /** Accent for the SAMAY clock-hand mark (provisional). */
-  accent: { 400: '#F2A33A', 500: '#E08A12', 600: '#B86F0B' },
+  /** Accent (official orange). */
+  accent: { 400: '#FB923C', 500: '#F97316', 600: '#EA580C' },
   neutral: {
     0: '#FFFFFF',
     50: '#F7F8FA',
@@ -90,7 +91,7 @@ export const darkTheme: ThemeColors = {
   border: palette.neutral[700],
   text: palette.neutral[50],
   textMuted: palette.neutral[400],
-  primary: palette.brand[400],
+  primary: palette.brand[300],
   primaryText: palette.neutral[950],
   accent: palette.accent[400],
   success: '#4CC587',

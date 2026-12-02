@@ -8,7 +8,7 @@ import type { ExpoConfig, ConfigContext } from 'expo/config';
  *   - EAS project id (`extra.eas.projectId`) — set via `eas init`
  *   - Brand colours (provisional, from packages/core/src/design/tokens.ts)
  */
-const BRAND_PRIMARY = '#2563CF'; // provisional brand.500
+const BRAND_PRIMARY = '#5B2CA0'; // official brand.500
 
 /**
  * Release identity. Bump APP_VERSION for user-visible releases; BUILD_NUMBER must increase for EVERY build uploaded

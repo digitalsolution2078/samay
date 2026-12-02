@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SAMAY mark: a clock face whose hands form a check mark ("time, verified").
      Original artwork for SAMAY. Colors follow the PROVISIONAL tokens in packages/core/src/design/tokens.ts
-     (brand.500 #2563CF, brand.700 #163F8A, accent.500 #E08A12). Replace when the official palette is confirmed. -->
+     (brand.500 #5B2CA0, brand.700 #45217C, accent.500 #F97316). Replace when the official palette is confirmed. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <rect width="1024" height="1024" rx="224" fill="#2563CF"/>
+  <rect width="1024" height="1024" rx="224" fill="#5B2CA0"/>
   <circle cx="512" cy="512" r="336" fill="#FFFFFF"/>
-  <circle cx="512" cy="512" r="336" fill="none" stroke="#B3CCFF" stroke-width="20"/>
-  <g stroke="#163F8A" stroke-width="30" stroke-linecap="round">
+  <circle cx="512" cy="512" r="336" fill="none" stroke="#E3D7F4" stroke-width="20"/>
+  <g stroke="#45217C" stroke-width="30" stroke-linecap="round">
     <line x1="512" y1="214" x2="512" y2="266"/>
     <line x1="810" y1="512" x2="758" y2="512"/>
     <line x1="512" y1="810" x2="512" y2="758"/>
     <line x1="214" y1="512" x2="266" y2="512"/>
   </g>
-  <path d="M378 488 L480 590 L688 360" fill="none" stroke="#E08A12" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="480" cy="590" r="22" fill="#163F8A"/>
+  <path d="M378 488 L480 590 L688 360" fill="none" stroke="#F97316" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="480" cy="590" r="22" fill="#45217C"/>
 </svg>

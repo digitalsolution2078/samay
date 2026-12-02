@@ -18,6 +18,7 @@ const K = {
   installId: 'samay.install.id',
   dbKey: 'samay.db.key',
   invite: 'samay.pending.invite',
+  server: 'samay.server.url',
 } as const;
 
 async function get(key: string): Promise<string | null> {
@@ -44,6 +45,8 @@ export interface StoredSession {
 }
 
 export const secure = {
+  loadServer: () => get(K.server),
+  saveServer: (url: string | null) => set(K.server, url),
   async loadSession(): Promise<StoredSession | null> {
     const [token, user] = await Promise.all([get(K.token), get(K.user)]);
     if (!token || !user) return null;

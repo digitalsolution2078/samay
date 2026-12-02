@@ -121,15 +121,15 @@ export function Icon({ name, size = 24, color = '#000', strokeWidth = 2 }: { nam
 export function SamayMark({ size = 40 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 1024 1024" accessibilityLabel="SAMAY">
-      <Rect width={1024} height={1024} rx={224} fill="#2563CF" />
+      <Rect width={1024} height={1024} rx={224} fill="#5B2CA0" />
       <Circle cx={512} cy={512} r={336} fill="#FFFFFF" />
-      <Circle cx={512} cy={512} r={336} fill="none" stroke="#B3CCFF" strokeWidth={20} />
-      <Line x1={512} y1={214} x2={512} y2={266} stroke="#163F8A" strokeWidth={30} strokeLinecap="round" />
-      <Line x1={810} y1={512} x2={758} y2={512} stroke="#163F8A" strokeWidth={30} strokeLinecap="round" />
-      <Line x1={512} y1={810} x2={512} y2={758} stroke="#163F8A" strokeWidth={30} strokeLinecap="round" />
-      <Line x1={214} y1={512} x2={266} y2={512} stroke="#163F8A" strokeWidth={30} strokeLinecap="round" />
-      <Path d="M378 488 L480 590 L688 360" fill="none" stroke="#E08A12" strokeWidth={70} strokeLinecap="round" strokeLinejoin="round" />
-      <Circle cx={480} cy={590} r={22} fill="#163F8A" />
+      <Circle cx={512} cy={512} r={336} fill="none" stroke="#E3D7F4" strokeWidth={20} />
+      <Line x1={512} y1={214} x2={512} y2={266} stroke="#45217C" strokeWidth={30} strokeLinecap="round" />
+      <Line x1={810} y1={512} x2={758} y2={512} stroke="#45217C" strokeWidth={30} strokeLinecap="round" />
+      <Line x1={512} y1={810} x2={512} y2={758} stroke="#45217C" strokeWidth={30} strokeLinecap="round" />
+      <Line x1={214} y1={512} x2={266} y2={512} stroke="#45217C" strokeWidth={30} strokeLinecap="round" />
+      <Path d="M378 488 L480 590 L688 360" fill="none" stroke="#F97316" strokeWidth={70} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={480} cy={590} r={22} fill="#45217C" />
     </Svg>
   );
 }

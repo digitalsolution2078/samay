@@ -11,7 +11,7 @@ import { ApiClient } from '../api/client';
 import type { MeResponse, Membership, SessionResponse } from '../api/types';
 import { type Translate, createT } from '../i18n';
 import { DEFAULT_PREFS, type Prefs } from '../lib/format';
-import { apiBaseUrl } from '../config';
+import { getApiBaseUrl, setServerOverride } from '../config';
 import { appVersion, getDeviceId, peekDeviceId } from '../platform/device';
 import { type StoredSession, secure } from '../platform/secure';
 
@@ -81,7 +81,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const api = useMemo(
     () =>
       new ApiClient({
-        baseUrl: apiBaseUrl,
+        get baseUrl() {
+          return getApiBaseUrl();
+        },
         getToken: () => tokenRef.current,
         getOrgId: () => orgRef.current,
         appVersion,
@@ -118,7 +120,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let alive = true;
     (async () => {
       void getDeviceId().catch(() => undefined);
-      const [p, ob, s, org, inv] = await Promise.all([secure.loadPrefs(), secure.isOnboarded(), secure.loadSession(), secure.loadOrg(), secure.loadInvite()]);
+      const [p, ob, s, org, inv, server] = await Promise.all([secure.loadPrefs(), secure.isOnboarded(), secure.loadSession(), secure.loadOrg(), secure.loadInvite(), secure.loadServer()]);
+      setServerOverride(server);
       if (!alive) return;
       const local = { ...DEFAULT_PREFS, ...(p ?? {}) };
       setPrefsState(local);

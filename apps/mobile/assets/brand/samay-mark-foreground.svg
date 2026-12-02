@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Android adaptive-icon foreground: the SAMAY clock mark on a transparent canvas, inside the 66% safe zone.
-     The background colour (#2563CF, provisional brand.500) is set in app.config.ts. -->
+     The background colour (#5B2CA0, provisional brand.500) is set in app.config.ts. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <g transform="translate(512 512) scale(0.62) translate(-512 -512)">
     <circle cx="512" cy="512" r="336" fill="#FFFFFF"/>
-    <circle cx="512" cy="512" r="336" fill="none" stroke="#B3CCFF" stroke-width="20"/>
-    <g stroke="#163F8A" stroke-width="30" stroke-linecap="round">
+    <circle cx="512" cy="512" r="336" fill="none" stroke="#E3D7F4" stroke-width="20"/>
+    <g stroke="#45217C" stroke-width="30" stroke-linecap="round">
       <line x1="512" y1="214" x2="512" y2="266"/>
       <line x1="810" y1="512" x2="758" y2="512"/>
       <line x1="512" y1="810" x2="512" y2="758"/>
       <line x1="214" y1="512" x2="266" y2="512"/>
     </g>
-    <path d="M378 488 L480 590 L688 360" fill="none" stroke="#E08A12" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="480" cy="590" r="22" fill="#163F8A"/>
+    <path d="M378 488 L480 590 L688 360" fill="none" stroke="#F97316" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="480" cy="590" r="22" fill="#45217C"/>
   </g>
 </svg>

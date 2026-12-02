@@ -24,8 +24,8 @@ export default function MapPicker({ lat, lng, radiusM, hasPoint, onPick }: { lat
       }).addTo(m);
       m.on('click', (e) => pick.current({ lat: e.latlng.lat, lng: e.latlng.lng }));
       map.current = m;
-      circle.current = L.circle([lat, lng], { radius: radiusM, color: '#2563CF', weight: 2, fillOpacity: 0.12 }).addTo(m);
-      dot.current = L.circleMarker([lat, lng], { radius: 5, color: '#2563CF', fillOpacity: 1 }).addTo(m);
+      circle.current = L.circle([lat, lng], { radius: radiusM, color: '#5B2CA0', weight: 2, fillOpacity: 0.12 }).addTo(m);
+      dot.current = L.circleMarker([lat, lng], { radius: 5, color: '#5B2CA0', fillOpacity: 1 }).addTo(m);
     });
     return () => {
       cancelled = true;

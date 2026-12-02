@@ -4,6 +4,11 @@
  * Keys are prefixed with `x.` so they can never collide with core keys (checked by a unit test).
  */
 export const extraEn = {
+  'x.server.title': 'Server address',
+  'x.server.hint': 'Only change this if your organization gave you a different SAMAY server address.',
+  'x.server.invalid': 'Enter a valid address, e.g. https://api.example.com',
+  'x.server.saved': 'Server address saved',
+  'x.server.reset': 'Use default',
   'x.common.close': 'Close',
   'x.common.continue': 'Continue',
   'x.common.refresh': 'Refresh',
@@ -255,6 +260,11 @@ export const extraEn = {
 export type ExtraKey = keyof typeof extraEn;
 
 export const extraNe: Record<ExtraKey, string> = {
+  'x.server.title': 'सर्भर ठेगाना',
+  'x.server.hint': 'तपाईंको संस्थाले फरक समय सर्भर ठेगाना दिएको भए मात्र यो परिवर्तन गर्नुहोस्।',
+  'x.server.invalid': 'मान्य ठेगाना लेख्नुहोस्, जस्तै https://api.example.com',
+  'x.server.saved': 'सर्भर ठेगाना सुरक्षित भयो',
+  'x.server.reset': 'पूर्वनिर्धारित प्रयोग गर्नुहोस्',
   'x.common.close': 'बन्द गर्नुहोस्',
   'x.common.continue': 'अगाडि बढ्नुहोस्',
   'x.common.refresh': 'रिफ्रेस गर्नुहोस्',

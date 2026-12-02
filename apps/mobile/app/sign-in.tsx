@@ -4,6 +4,8 @@ import { maskPhone, normalizePhone } from '@samay/core';
 import { useApp } from '../src/state/app';
 import { errorText } from '../src/lib/errorText';
 import { deviceInfo } from '../src/platform/device';
+import { secure } from '../src/platform/secure';
+import { defaultApiBaseUrl, getApiBaseUrl, normalizeServerUrl, setServerOverride } from '../src/config';
 import { Banner, Button, Card, Field, Screen, Segmented, Txt } from '../src/ui/kit';
 
 type Mode = 'email' | 'phone';
@@ -20,6 +22,28 @@ export default function SignIn() {
   const [fullName, setFullName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showServer, setShowServer] = useState(false);
+  const [server, setServer] = useState(getApiBaseUrl());
+  const [serverMsg, setServerMsg] = useState<string | null>(null);
+
+  const saveServer = async (value: string | null) => {
+    if (value === null) {
+      setServerOverride(null);
+      await secure.saveServer(null);
+      setServer(defaultApiBaseUrl);
+      setServerMsg(t('x.server.saved'));
+      return;
+    }
+    const url = normalizeServerUrl(value);
+    if (!url) {
+      setServerMsg(t('x.server.invalid'));
+      return;
+    }
+    setServerOverride(url === defaultApiBaseUrl ? null : url);
+    await secure.saveServer(url === defaultApiBaseUrl ? null : url);
+    setServer(url);
+    setServerMsg(t('x.server.saved'));
+  };
 
   const after = () => {
     router.replace('/');
@@ -155,6 +179,26 @@ export default function SignIn() {
         ) : null}
       </Card>
       <Banner tone="neutral" text={t('x.onboarding.createOrgHint')} />
+      <Button label={`${t('x.server.title')}: ${getApiBaseUrl().replace(/^https?:\/\//, '')}`} variant="ghost" onPress={() => setShowServer((v) => !v)} />
+      {showServer ? (
+        <Card>
+          <Field
+            label={t('x.server.title')}
+            value={server}
+            onChangeText={(v) => {
+              setServer(v);
+              setServerMsg(null);
+            }}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            hint={t('x.server.hint')}
+          />
+          <Button label={t('common.save')} onPress={() => void saveServer(server)} />
+          <Button label={t('x.server.reset')} variant="ghost" onPress={() => void saveServer(null)} />
+          {serverMsg ? <Txt variant="muted">{serverMsg}</Txt> : null}
+        </Card>
+      ) : null}
     </Screen>
   );
 }

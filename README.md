@@ -39,4 +39,4 @@ pnpm -r typecheck
 - **Honest calendar:** BS data cross-validated for 2000–2083; later years flagged *provisional* until the official calendar is published via the platform admin.
 
 ## Brand note
-The Digital Solution brand palette could not be retrieved from the build environment. Colors in `packages/core/src/design/tokens.ts` are **provisional placeholders** — replace them with the official palette (single file).
+Colours come from the official Digital Solution website design system (purple `#5B2CA0`, orange accent `#F97316`) and live in one file: `packages/core/src/design/tokens.ts`.
