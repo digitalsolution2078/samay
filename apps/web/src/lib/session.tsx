@@ -40,7 +40,11 @@ export interface OrgDetail {
   status: string;
   joinByCodeEnabled: boolean;
   settings: Record<string, unknown>;
+  brandColor: string | null;
+  idCardTemplate: string;
   subscription: { planCode: string; planName: string; status: string; maxEmployees: number | null; maxBranches: number | null; features: string[] };
+  /** What cards actually use (defaults when the plan has no branding). */
+  branding?: { enabled: boolean; brandColor: string; idCardTemplate: string; logoUrl: string | null };
   counts: { employees: number; branches: number };
   me: { role: string; permissions: string[]; scope: string; employeeId: string | null };
 }

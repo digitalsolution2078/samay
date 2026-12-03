@@ -47,6 +47,7 @@ const MANAGE: NavItem[] = [
 
 const ADMIN: NavItem[] = [
   { href: '/app/id-cards', label: 'shell.idCards', icon: 'card', perm: 'idcards.manage' },
+  { href: '/app/branding', label: 'brand.nav', icon: 'palette', perm: 'org.manage' },
   { href: '/app/certificates', label: 'nav.certificates', icon: 'award', perm: 'certificates.manage' },
   { href: '/app/devices', label: 'nav.devices', icon: 'device', perm: 'devices.manage' },
   { href: '/app/integrations', label: 'nav.integrations', icon: 'plug', perm: 'integrations.manage' },

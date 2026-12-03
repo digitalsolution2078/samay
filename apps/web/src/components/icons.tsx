@@ -31,6 +31,7 @@ const PATHS: Record<string, string> = {
   menu: 'M3 6h18 M3 12h18 M3 18h18',
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18',
   activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
+  palette: 'M12 21a9 9 0 1 1 9-9c0 2.5-2 3.5-4 3.5h-1.5a1.5 1.5 0 0 0-1 2.6c.6.6.4 2.9-2.5 2.9z M7.5 11.5h.01 M10 7.5h.01 M14.5 7.5h.01 M17 11h.01',
 };
 
 export type IconName = keyof typeof PATHS;

@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { DateField } from '@/components/DateField';
 import { EmployeePicker } from '@/components/EmployeePicker';
 import { RequirePerm } from '@/components/Guard';
-import { Alert, Badge, Button, Card, ConfirmDialog, CopyButton, EmptyState, ErrorAlert, Loading, PageHeader, QrCode } from '@/components/ui';
+import { Alert, Badge, Button, Card, ConfirmDialog, CopyButton, EmptyState, ErrorAlert, LinkButton, Loading, PageHeader, QrCode } from '@/components/ui';
 import { api, useApi } from '@/lib/api';
 import { formatDateKey, formatDateTime } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
+import { useSession } from '@/lib/session';
 
 interface CardRow {
   id: string;
@@ -22,6 +23,7 @@ interface CardRow {
 function IdCards() {
   const prefs = usePrefs();
   const { t } = prefs;
+  const { can } = useSession();
   const { data, error, reload } = useApi<{ cards: CardRow[] }>('/v1/id-cards');
   const [employeeId, setEmployeeId] = useState('');
   const [validUntil, setValidUntil] = useState('');
@@ -48,7 +50,7 @@ function IdCards() {
 
   return (
     <>
-      <PageHeader title={t('id.title')} />
+      <PageHeader title={t('id.title')} actions={can('org.manage') ? <LinkButton href="/app/branding" variant="secondary">{t('brand.customize')}</LinkButton> : undefined} />
       <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
         <Card title={t('id.issue')}>
           <form onSubmit={issue} className="space-y-4">
