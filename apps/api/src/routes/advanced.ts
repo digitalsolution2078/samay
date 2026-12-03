@@ -9,6 +9,7 @@ import { audit, enqueueJob, notify } from '../lib/audit';
 import { AppError, badRequest, forbidden, notFound } from '../lib/errors';
 import { hashToken, randomToken } from '../lib/crypto';
 import { assertFeature } from '../services/orgs';
+import { effectiveBranding } from '../services/branding';
 import { computeDays } from '../services/days';
 import { recordAttendance, stateFor } from '../services/attendance';
 
@@ -51,14 +52,19 @@ export const advancedRoutes: FastifyPluginAsyncZod = async (app) => {
     selfTx(app, req, async (c, ctx) => {
       const r = (
         await c.query(
-          `SELECT k.*, e.full_name, e.employee_code, e.designation, e.photo_url, d.name AS department, o.name AS org_name, o.logo_url
+          `SELECT k.*, e.full_name, e.employee_code, e.designation, e.photo_url, d.name AS department, o.name AS org_name, o.logo_url, o.brand_color, o.id_card_template
              FROM id_cards k JOIN employees e ON e.id = k.employee_id LEFT JOIN departments d ON d.id = e.department_id JOIN organizations o ON o.id = k.org_id
             WHERE k.org_id = $1 AND k.employee_id = $2 AND k.revoked_at IS NULL`,
           [ctx.orgId, ctx.employeeId],
         )
       ).rows[0];
       if (!r) return { card: null };
-      return { card: { ...camel<Record<string, unknown>>(r), verifyUrl: `${config.PUBLIC_WEB_URL}/verify/id/${r.public_token}` } };
+      const branding = await effectiveBranding(c, ctx.orgId, r);
+      const { brand_color: _bc, id_card_template: _t, ...rest } = r;
+      return {
+        card: { ...camel<Record<string, unknown>>(rest), logoUrl: branding.logoUrl, verifyUrl: `${config.PUBLIC_WEB_URL}/verify/id/${r.public_token}` },
+        branding,
+      };
     }),
   );
 

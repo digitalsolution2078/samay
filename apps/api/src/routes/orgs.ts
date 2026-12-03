@@ -1,13 +1,14 @@
 import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import { ALL_PERMISSIONS, isValidTimezone, normalizePhone } from '@samay/core';
+import { ALL_PERMISSIONS, DEFAULT_ID_CARD_TEMPLATE, ID_CARD_TEMPLATES, isValidTimezone, normalizeHexColor, normalizePhone } from '@samay/core';
 import { requireUser } from '../lib/context';
 import { withOrg, withPlatform, camel, camelAll } from '../db/pool';
 import { orgTx, withStatus } from '../lib/tx';
 import { audit } from '../lib/audit';
 import { AppError, badRequest, conflict, forbidden, notFound } from '../lib/errors';
 import { hashToken, orgCode, randomToken } from '../lib/crypto';
-import { assertCanAddEmployees, createOrganization, entitlements } from '../services/orgs';
+import { assertCanAddEmployees, assertFeature, createOrganization, entitlements } from '../services/orgs';
+import { effectiveBranding, logoHash, MAX_LOGO_BYTES, publicLogoUrl, sniffLogo } from '../services/branding';
 
 const weekday = z.number().int().min(0).max(6);
 
@@ -58,6 +59,7 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
       return {
         ...camel({ ...o, code: showCode ? o.code : undefined }),
         subscription: { planCode: ent.planCode, planName: ent.planName, status: ent.status, maxEmployees: ent.maxEmployees, maxBranches: ent.maxBranches, features: [...ent.features] },
+        branding: await effectiveBranding(c, ctx.orgId, o),
         counts,
         me: { role: ctx.roleKey, permissions: [...ctx.permissions], scope: ctx.scope, employeeId: ctx.employeeId },
       };
@@ -69,7 +71,10 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
       tags: ['organizations'],
       body: z.object({
         name: z.string().trim().min(2).max(120).optional(),
-        logoUrl: z.string().url().max(500).nullable().optional(),
+        /** Logos are uploaded with PUT /org/logo; only removal is accepted here. */
+        logoUrl: z.null().optional(),
+        brandColor: z.string().trim().max(7).nullable().optional(),
+        idCardTemplate: z.enum(ID_CARD_TEMPLATES.map((t) => t.id) as [string, ...string[]]).optional(),
         timezone: z.string().optional(),
         defaultCalendar: z.enum(['BS', 'AD']).optional(),
         weeklyOff: z.array(weekday).max(3).optional(),
@@ -86,18 +91,65 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
     orgTx(app, req, 'org.manage', async (c, ctx) => {
       const b = req.body;
       if (b.timezone && !isValidTimezone(b.timezone)) throw badRequest('invalid_timezone', 'Unknown timezone');
-      const map: Record<string, string> = { name: 'name', logoUrl: 'logo_url', timezone: 'timezone', defaultCalendar: 'default_calendar', weeklyOff: 'weekly_off', province: 'province', address: 'address', phone: 'phone', email: 'email', panVat: 'pan_vat', joinByCodeEnabled: 'join_by_code_enabled', settings: 'settings' };
+      const fields = b as Record<string, unknown>;
+      if (b.brandColor != null) {
+        const hex = normalizeHexColor(b.brandColor);
+        if (!hex) throw badRequest('invalid_color', 'Brand colour must be a hex colour such as #5B2CA0');
+        fields.brandColor = hex;
+      }
+      // Choosing a colour or a non-default card design is a paid feature; resetting to defaults is always allowed.
+      if (b.brandColor != null || (b.idCardTemplate !== undefined && b.idCardTemplate !== DEFAULT_ID_CARD_TEMPLATE)) await assertFeature(c, ctx.orgId, 'branding');
+      if (b.logoUrl === null) await c.query('DELETE FROM org_logos WHERE org_id = $1', [ctx.orgId]);
+      const map: Record<string, string> = { name: 'name', logoUrl: 'logo_url', timezone: 'timezone', defaultCalendar: 'default_calendar', weeklyOff: 'weekly_off', province: 'province', address: 'address', phone: 'phone', email: 'email', panVat: 'pan_vat', joinByCodeEnabled: 'join_by_code_enabled', settings: 'settings', brandColor: 'brand_color', idCardTemplate: 'id_card_template' };
       const sets: string[] = [];
       const params: unknown[] = [ctx.orgId];
       for (const [k, col] of Object.entries(map)) {
-        if ((b as Record<string, unknown>)[k] !== undefined) {
-          params.push((b as Record<string, unknown>)[k]);
+        if (fields[k] !== undefined) {
+          params.push(fields[k]);
           sets.push(`${col} = $${params.length}`);
         }
       }
       if (!sets.length) return { ok: true };
       await c.query(`UPDATE organizations SET ${sets.join(', ')} WHERE id = $1`, params);
       await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'org.updated', meta: { fields: Object.keys(b) }, ip: req.ip });
+      return { ok: true };
+    }),
+  );
+
+  app.put('/org/logo', {
+    config: { rateLimit: { max: 20, timeWindow: '1 hour' } },
+    schema: {
+      tags: ['organizations'],
+      description: 'Upload the organization logo (PNG, JPEG or WebP, at most 256 KB, base64 encoded). Requires the branding feature.',
+      body: z.object({ dataBase64: z.string().min(16).max(Math.ceil((MAX_LOGO_BYTES * 4) / 3) + 8) }),
+    },
+  }, async (req) =>
+    orgTx(app, req, 'org.manage', async (c, ctx) => {
+      await assertFeature(c, ctx.orgId, 'branding');
+      const raw = req.body.dataBase64.replace(/^data:[^,]*,/, '');
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw)) throw badRequest('invalid_image', 'Logo must be base64 encoded');
+      const buf = Buffer.from(raw, 'base64');
+      if (buf.length > MAX_LOGO_BYTES) throw badRequest('image_too_large', 'Logo must be 256 KB or smaller');
+      const type = sniffLogo(buf);
+      if (!type) throw badRequest('invalid_image', 'Logo must be a PNG, JPEG or WebP image');
+      const sha = logoHash(buf);
+      await c.query(
+        `INSERT INTO org_logos (org_id, content_type, data, sha256, updated_by) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (org_id) DO UPDATE SET content_type = EXCLUDED.content_type, data = EXCLUDED.data, sha256 = EXCLUDED.sha256, updated_by = EXCLUDED.updated_by, updated_at = now()`,
+        [ctx.orgId, type, buf, sha, ctx.userId],
+      );
+      const logoUrl = publicLogoUrl(config.PUBLIC_API_URL, ctx.orgId, sha);
+      await c.query('UPDATE organizations SET logo_url = $2 WHERE id = $1', [ctx.orgId, logoUrl]);
+      await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'org.logo_updated', meta: { bytes: buf.length, type }, ip: req.ip });
+      return { logoUrl };
+    }),
+  );
+
+  app.delete('/org/logo', { schema: { tags: ['organizations'] } }, async (req) =>
+    orgTx(app, req, 'org.manage', async (c, ctx) => {
+      await c.query('DELETE FROM org_logos WHERE org_id = $1', [ctx.orgId]);
+      await c.query('UPDATE organizations SET logo_url = NULL WHERE id = $1', [ctx.orgId]);
+      await audit(c, { orgId: ctx.orgId, actorUserId: ctx.userId, action: 'org.logo_removed', ip: req.ip });
       return { ok: true };
     }),
   );

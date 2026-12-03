@@ -10,4 +10,5 @@ export * from './i18n';
 export * from './auth/permissions';
 export * from './auth/phone';
 export * from './billing/plans';
+export * from './idcard';
 export * as tokens from './design/tokens';

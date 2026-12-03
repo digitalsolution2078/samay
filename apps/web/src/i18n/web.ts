@@ -177,6 +177,7 @@ export const W = {
   'l.feature.certificates': ['Attendance certificates', 'हाजिरी प्रमाणपत्र'],
   'l.feature.sos': ['Emergency SOS alerts', 'आपतकालीन SOS सूचना'],
   'l.feature.support.priority': ['Priority support', 'प्राथमिकता सहायता'],
+  'l.feature.branding': ['Office logo, brand colour & 10 ID card designs', 'कार्यालयको लोगो, ब्रान्ड रङ र १० परिचयपत्र डिजाइन'],
   'l.faq.title': ['Frequently asked questions', 'बारम्बार सोधिने प्रश्न'],
   'l.faq.q1': ['Is it really free for up to 10 employees?', 'के १० जनासम्म साँच्चै निःशुल्क हो?'],
   'l.faq.a1': ['Yes. The Free plan has no monthly fee for organizations with 1–10 active employees and one branch.', 'हो। १–१० सक्रिय कर्मचारी र एउटा शाखा भएका संस्थाका लागि निःशुल्क योजनामा मासिक शुल्क छैन।'],

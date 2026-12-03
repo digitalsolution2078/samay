@@ -19,7 +19,8 @@ export type FeatureKey =
   | 'idcards'
   | 'certificates'
   | 'sos'
-  | 'support.priority';
+  | 'support.priority'
+  | 'branding';
 
 export interface PlanSeed {
   code: 'free' | 'business' | 'enterprise';
@@ -47,7 +48,7 @@ export const DEFAULT_PLANS: PlanSeed[] = [
     minEmployees: 11,
     maxEmployees: 100,
     maxBranches: null,
-    features: [...CORE, 'attendance.selfie', 'branches.multiple', 'reports.advanced', 'reports.scheduled', 'integrations.api', 'integrations.webhooks', 'devices.biometric', 'certificates'],
+    features: [...CORE, 'attendance.selfie', 'branches.multiple', 'reports.advanced', 'reports.scheduled', 'integrations.api', 'integrations.webhooks', 'devices.biometric', 'certificates', 'branding'],
   },
   {
     code: 'enterprise',
@@ -57,7 +58,7 @@ export const DEFAULT_PLANS: PlanSeed[] = [
     minEmployees: 101,
     maxEmployees: null,
     maxBranches: null,
-    features: [...CORE, 'attendance.selfie', 'attendance.face', 'branches.multiple', 'reports.advanced', 'reports.scheduled', 'integrations.api', 'integrations.webhooks', 'devices.biometric', 'certificates', 'support.priority'],
+    features: [...CORE, 'attendance.selfie', 'attendance.face', 'branches.multiple', 'reports.advanced', 'reports.scheduled', 'integrations.api', 'integrations.webhooks', 'devices.biometric', 'certificates', 'branding', 'support.priority'],
   },
 ];
 

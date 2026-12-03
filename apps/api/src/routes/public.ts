@@ -5,6 +5,7 @@ import { adToBs, bsToAd, CalendarRangeError, daysInBsMonth, bsToDateKey, weekday
 import { camelAll, withPlatform } from '../db/pool';
 import { requireUser } from '../lib/context';
 import { badRequest, notFound } from '../lib/errors';
+import { effectiveBranding } from '../services/branding';
 
 const lim = { rateLimit: { max: 30, timeWindow: '1 minute' } };
 
@@ -16,7 +17,7 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
     withPlatform(db, async (c) => {
       const r = (
         await c.query(
-          `SELECT k.serial, k.valid_until, k.revoked_at, k.issued_at, e.full_name, e.designation, e.photo_url, e.status AS employee_status, o.name AS org_name, o.logo_url, o.status AS org_status
+          `SELECT k.serial, k.valid_until, k.revoked_at, k.issued_at, e.full_name, e.designation, e.photo_url, e.status AS employee_status, o.name AS org_name, o.logo_url, o.brand_color, o.id_card_template, o.status AS org_status, k.org_id
              FROM id_cards k JOIN employees e ON e.id = k.employee_id JOIN organizations o ON o.id = k.org_id WHERE k.public_token = $1`,
           [req.params.token],
         )
@@ -24,10 +25,11 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       if (!r) throw notFound('ID card');
       const expired = r.valid_until && r.valid_until < new Date().toISOString().slice(0, 10);
       const valid = !r.revoked_at && !expired && r.employee_status === 'active' && r.org_status === 'active';
+      const branding = await effectiveBranding(c, r.org_id, r);
       return {
         valid,
         reason: r.revoked_at ? 'revoked' : expired ? 'expired' : r.employee_status !== 'active' ? 'employee_inactive' : r.org_status !== 'active' ? 'organization_inactive' : null,
-        card: { serial: r.serial, fullName: r.full_name, designation: r.designation, photoUrl: valid ? r.photo_url : null, organization: r.org_name, logoUrl: r.logo_url, issuedAt: r.issued_at, validUntil: r.valid_until },
+        card: { serial: r.serial, fullName: r.full_name, designation: r.designation, photoUrl: valid ? r.photo_url : null, organization: r.org_name, logoUrl: branding.logoUrl, brandColor: branding.brandColor, issuedAt: r.issued_at, validUntil: r.valid_until },
       };
     }),
   );
@@ -49,6 +51,21 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       };
     }),
   );
+
+  /** Organization logo uploaded with PUT /org/logo. Served with a strict content type; URLs are versioned by hash. */
+  app.get('/public/orgs/:id/logo', { config: { rateLimit: { max: 300, timeWindow: '1 minute' } }, schema: { tags: ['public'], security: [], params: z.object({ id: z.string().uuid() }), querystring: z.object({ v: z.string().max(64).optional() }) } }, async (req, reply) => {
+    const r = (await withPlatform(db, (c) => c.query('SELECT content_type, data, sha256 FROM org_logos WHERE org_id = $1', [req.params.id]))).rows[0];
+    if (!r) throw notFound('Logo');
+    const versioned = req.query.v && r.sha256.startsWith(req.query.v);
+    reply
+      .header('content-type', r.content_type)
+      .header('x-content-type-options', 'nosniff')
+      .header('content-security-policy', "default-src 'none'; sandbox")
+      .header('cross-origin-resource-policy', 'cross-origin')
+      .header('cache-control', versioned ? 'public, max-age=31536000, immutable' : 'public, max-age=300')
+      .header('etag', `"${r.sha256.slice(0, 32)}"`);
+    return reply.send(r.data as Buffer);
+  });
 
   app.get('/public/app-config', { schema: { tags: ['public'], security: [] } }, async () =>
     withPlatform(db, async (c) => {
