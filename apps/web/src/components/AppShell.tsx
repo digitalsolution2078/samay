@@ -50,6 +50,7 @@ const ADMIN: NavItem[] = [
   { href: '/app/certificates', label: 'nav.certificates', icon: 'award', perm: 'certificates.manage' },
   { href: '/app/devices', label: 'nav.devices', icon: 'device', perm: 'devices.manage' },
   { href: '/app/integrations', label: 'nav.integrations', icon: 'plug', perm: 'integrations.manage' },
+  { href: '/app/api-docs', label: 'apidocs.nav', icon: 'list', perm: 'integrations.manage' },
   { href: '/app/billing', label: 'nav.billing', icon: 'wallet', perm: 'billing.read' },
   { href: '/app/settings', label: 'nav.orgSettings', icon: 'settings' },
   { href: '/app/help', label: 'nav.help', icon: 'help' },

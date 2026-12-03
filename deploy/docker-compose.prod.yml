@@ -68,6 +68,7 @@ services:
     restart: unless-stopped
     environment:
       API_URL: http://api:4000
+      PUBLIC_API_URL: https://${API_HOST}
       NODE_ENV: production
     ports: ['127.0.0.1:${WEB_LOCAL_PORT:-3100}:3000']
     depends_on: { api: { condition: service_healthy } }

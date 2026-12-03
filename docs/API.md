@@ -10,6 +10,8 @@
 | Integrations (payroll, HR, accounting) | `X-Api-Key: smy_…` (organization is implied by the key) |
 | Biometric gateway | `X-Device-Key: smyd_…` (only `POST /v1/devices/ingest`) |
 
+Admins can also read this guide inside the product: **Admin → API documentation** (`/app/api-docs`).
+
 API keys are created in **Integrations** by users with `integrations.manage` (Business plan or above). Scopes: `employees.read`, `attendance.read`, `leave.read`, `reports.read`, `branches.read`, `holidays.read`. Keys are shown once, can expire, and can be revoked. API keys can never record attendance.
 
 ## Errors
@@ -54,4 +56,4 @@ function verify(rawBody, header, secret) {
 Respond 2xx within 10 s. Non-2xx is retried after 30 s, 2 min, 10 min, 1 h, 6 h, then marked failed (visible under Integrations). Deduplicate on `X-Samay-Delivery` / payload `id`.
 
 ## Rate limits
-Global 300 req/min per IP; stricter limits on auth, OTP, check-in, sync and inquiry endpoints. `429` includes `retry-after`.
+300 req/min per credential (API key, session or device key; anonymous traffic per IP); stricter limits on auth, OTP, check-in, sync and inquiry endpoints. `429` includes `retry-after`.
