@@ -308,6 +308,14 @@ export interface IdCard {
   verifyUrl: string;
 }
 
+/** Effective organization branding for ID cards (defaults when the plan has no branding). */
+export interface Branding {
+  enabled: boolean;
+  brandColor: string;
+  idCardTemplate: string;
+  logoUrl: string | null;
+}
+
 export interface NotificationItem {
   id: string;
   orgId: string | null;

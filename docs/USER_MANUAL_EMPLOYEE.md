@@ -29,7 +29,7 @@ Attendance → select the day → **Request correction** → enter the correct t
 Leave → **Request leave** → type, dates (BS or AD), half day if needed, reason. Holidays and weekly offs inside the range are not deducted unless your organization's policy says so. You can cancel pending or future approved leave.
 
 ## 6. ID card & certificates
-Profile → **Employee ID card** shows your digital card with a verification QR. Anyone scanning it sees only your name, photo, designation and organization — never your phone number or attendance.
+Profile → **Employee ID card** shows your digital card, in your organization's logo, colour and design, with a verification QR. Anyone scanning it sees only your name, photo, designation and organization — never your phone number or attendance.
 
 ## 7. SOS
 Profile → **Emergency (SOS)**: press and hold for 3 seconds. Your organization's designated contacts are notified. Your location is shared **only** if you tick "Share my current location". SAMAY is not an emergency service — call **Nepal Police 100, Ambulance 102, Fire 101**.

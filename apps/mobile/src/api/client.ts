@@ -14,6 +14,7 @@ import type {
   DeviceInfo,
   EventResponse,
   HistoryResponse,
+  Branding,
   IdCard,
   InvitationPreview,
   JoinResponse,
@@ -252,7 +253,7 @@ export class ApiClient {
 
   // ------------------------------------------------------------------ profile extras
   myIdCard() {
-    return this.request<{ card: IdCard | null }>('/id-cards/me');
+    return this.request<{ card: IdCard | null; branding?: Branding }>('/id-cards/me');
   }
   sendSos(body: { message?: string; shareLocation: boolean; location?: { lat: number; lng: number; accuracyM: number } }) {
     return this.request<SosResponse>('/sos', { method: 'POST', body, timeoutMs: 30_000 });

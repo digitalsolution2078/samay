@@ -4,8 +4,8 @@
 | Plan | Price | Active employees | Notes |
 |---|---|---|---|
 | Free | NPR 0 | 1–10 | 1 branch, core attendance, QR, offline, ID cards, SOS |
-| Business | NPR 999 / month | 11–100 | multi-branch, advanced/scheduled reports, API, webhooks, biometric devices, certificates, selfie (when storage is configured) |
-| Enterprise | Contact us | 101+ | custom pricing, onboarding, integrations, priority support |
+| Business | NPR 999 / month | 11–100 | multi-branch, advanced/scheduled reports, API, webhooks, biometric devices, certificates, branding (office logo, brand colour, 10 ID card designs), selfie (when storage is configured) |
+| Enterprise | Contact us | 101+ | everything in Business, custom pricing, onboarding, integrations, priority support |
 
 Enforcement: adding/reactivating an employee beyond the limit returns `402 employee_limit_reached`. Nothing is deleted or hidden when a plan lapses; an expired paid plan falls back to Free limits for **new** additions only, and exports stay available.
 

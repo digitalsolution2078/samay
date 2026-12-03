@@ -220,6 +220,8 @@ export const extraEn = {
   'x.id.validUntil': 'Valid until {date}',
   'x.id.serial': 'Serial {serial}',
   'x.id.scanToVerify': 'Scan to verify this card',
+  'x.id.validLabel': 'Valid until',
+  'x.id.scanShort': 'Scan to verify',
 
   'x.settings.theme': 'Theme',
   'x.settings.theme.system': 'System',
@@ -482,6 +484,8 @@ export const extraNe: Record<ExtraKey, string> = {
   'x.id.validUntil': '{date} सम्म मान्य',
   'x.id.serial': 'क्रमसंख्या {serial}',
   'x.id.scanToVerify': 'यो कार्ड प्रमाणित गर्न स्क्यान गर्नुहोस्',
+  'x.id.validLabel': 'मान्य मिति',
+  'x.id.scanShort': 'प्रमाणित गर्न स्क्यान गर्नुहोस्',
 
   'x.settings.theme': 'थिम',
   'x.settings.theme.system': 'प्रणाली अनुसार',

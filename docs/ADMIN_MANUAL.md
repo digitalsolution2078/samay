@@ -34,5 +34,15 @@ Custom roles can combine permissions, never beyond your own, and never billing/r
 ## 5. Billing
 Free: up to 10 active employees. Business (NPR 999/month): 11–100, multi-branch, integrations. Enterprise: contact sales. Deactivated employees do not count. If you exceed the limit, existing data stays; you just cannot add more until you upgrade or deactivate.
 
-## 6. Privacy obligations
+## 6. Branding & ID card design (Business and Enterprise)
+Admin → **Branding & ID design** (owner or anyone with `org.manage`):
+1. **Office logo** — PNG, JPEG or WebP up to 256 KB; a square logo with a transparent background prints best.
+2. **Brand colour** — colour picker, hex code or a preset (Nepal crimson `#DC143C` and blue `#003893` first). Light colours automatically switch card text to dark for readability.
+3. **ID card design** — choose one of 10 designs (7 portrait, 3 landscape). The live preview uses your logo and colour.
+
+Saving applies the design to every employee's card in the app and on the website immediately; existing cards do not need to be re-issued. Cards print at real ID-1 size (85.6 × 54 mm). On the Free plan you can preview all designs, but cards keep the standard SAMAY look. If a paid plan lapses, your choices are kept and come back on renewal.
+
+API: `PATCH /v1/org` (`brandColor`, `idCardTemplate`), `PUT /v1/org/logo` (`{ "dataBase64": "..." }`), `DELETE /v1/org/logo`. Without the plan feature these return `402 feature_not_in_plan`.
+
+## 7. Privacy obligations
 Tell employees what is collected and why (location only at check-in/out). Limit `attendance.location.read` to people who need it. Keep the location retention period as short as your dispute process allows.
