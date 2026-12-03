@@ -140,7 +140,7 @@ export const meRoutes: FastifyPluginAsyncZod = async (app) => {
       );
       await c.query('DELETE FROM auth_identities WHERE user_id = $1', [a.userId]);
       await c.query('UPDATE sessions SET revoked_at = now() WHERE user_id = $1', [a.userId]);
-      await c.query("INSERT INTO audit_logs (actor_user_id, actor_kind, action, target_type, target_id) VALUES ($1, 'user', 'user.deleted', 'user', $1)", [a.userId]);
+      await c.query("INSERT INTO audit_logs (actor_user_id, actor_kind, action, target_type, target_id) VALUES ($1::uuid, 'user', 'user.deleted', 'user', $1::text)", [a.userId]);
     });
     return { ok: true };
   });

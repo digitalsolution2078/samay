@@ -63,6 +63,8 @@ export default function Profile() {
       </Card>
       <Card>
         <ListItem icon="logout" danger title={t('auth.signOut')} onPress={confirmSignOut} />
+        <Divider />
+        <ListItem icon="alert" danger title={t('x.delete.title')} onPress={() => router.push('/delete-account')} />
       </Card>
       <Txt variant="small" center>
         {t('app.name')} — {t('app.tagline')} · {t('x.profile.version', { version: appVersion })}

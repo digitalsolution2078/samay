@@ -38,6 +38,7 @@ function Navigator() {
         <Stack.Screen name="settings" options={{ title: t('nav.settings') }} />
         <Stack.Screen name="notifications" options={{ title: t('nav.notifications') }} />
         <Stack.Screen name="sessions" options={{ title: t('x.profile.sessions') }} />
+        <Stack.Screen name="delete-account" options={{ title: t('x.delete.title') }} />
         <Stack.Screen name="help" options={{ title: t('nav.help') }} />
         <Stack.Screen name="sos" options={{ title: t('sos.title') }} />
         <Stack.Screen name="offline-records" options={{ title: t('x.sync.title') }} />

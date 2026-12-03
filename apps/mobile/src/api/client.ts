@@ -184,6 +184,10 @@ export class ApiClient {
   }
 
   // ------------------------------------------------------------------ me / org membership
+  /** Permanently deletes the signed-in account (anonymises the user; employment records stay with the employer). */
+  deleteAccount() {
+    return this.request<{ ok: true }>('/me', { method: 'DELETE', body: { confirm: 'DELETE' }, org: false });
+  }
   me() {
     return this.request<MeResponse>('/me', { org: false });
   }

@@ -4,6 +4,13 @@
  * Keys are prefixed with `x.` so they can never collide with core keys (checked by a unit test).
  */
 export const extraEn = {
+  'x.delete.title': 'Delete account',
+  'x.delete.body': 'This permanently deletes your SAMAY account: your name, email, phone number and sign-in methods are removed and you are signed out on all devices. Attendance and leave records you created belong to your employer and stay with your organization as employment records, no longer linked to you.',
+  'x.delete.owner': 'If you own an organization, transfer ownership on the SAMAY website first.',
+  'x.delete.type': 'Type DELETE to confirm',
+  'x.delete.button': 'Delete my account permanently',
+  'x.delete.ownerBlocked': 'You own an organization. Transfer ownership on the SAMAY website, then delete your account.',
+  'x.delete.done': 'Your account has been deleted.',
   'x.server.title': 'Server address',
   'x.server.hint': 'Only change this if your organization gave you a different SAMAY server address.',
   'x.server.invalid': 'Enter a valid address, e.g. https://api.example.com',
@@ -260,6 +267,13 @@ export const extraEn = {
 export type ExtraKey = keyof typeof extraEn;
 
 export const extraNe: Record<ExtraKey, string> = {
+  'x.delete.title': 'खाता मेटाउनुहोस्',
+  'x.delete.body': 'यसले तपाईंको समय खाता स्थायी रूपमा मेटाउँछ: तपाईंको नाम, इमेल, फोन नम्बर र साइन इन विधिहरू हटाइन्छन् र सबै उपकरणबाट साइन आउट हुनुहुन्छ। तपाईंले बनाएका हाजिरी र बिदाका विवरण तपाईंको रोजगारदाताको हुन्; ती रोजगारीका अभिलेखका रूपमा संस्थामै रहन्छन्, तपाईंसँग जोडिँदैनन्।',
+  'x.delete.owner': 'तपाईं संस्थाको मालिक हुनुहुन्छ भने पहिले समय वेबसाइटमा स्वामित्व हस्तान्तरण गर्नुहोस्।',
+  'x.delete.type': 'पुष्टि गर्न DELETE लेख्नुहोस्',
+  'x.delete.button': 'मेरो खाता स्थायी रूपमा मेटाउनुहोस्',
+  'x.delete.ownerBlocked': 'तपाईं संस्थाको मालिक हुनुहुन्छ। समय वेबसाइटमा स्वामित्व हस्तान्तरण गरेपछि खाता मेटाउनुहोस्।',
+  'x.delete.done': 'तपाईंको खाता मेटाइयो।',
   'x.server.title': 'सर्भर ठेगाना',
   'x.server.hint': 'तपाईंको संस्थाले फरक समय सर्भर ठेगाना दिएको भए मात्र यो परिवर्तन गर्नुहोस्।',
   'x.server.invalid': 'मान्य ठेगाना लेख्नुहोस्, जस्तै https://api.example.com',

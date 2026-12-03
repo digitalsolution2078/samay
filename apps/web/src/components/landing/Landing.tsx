@@ -337,6 +337,12 @@ export function Landing({ locale, plans }: { locale: Locale; plans: PublicPlan[]
             <Link href="/register" className="link">
               {t('l.cta.create')}
             </Link>
+            <Link href="/privacy" className="link">
+              Privacy
+            </Link>
+            <Link href="/terms" className="link">
+              Terms
+            </Link>
           </nav>
         </div>
       </footer>
