@@ -62,6 +62,7 @@ export const attendanceRoutes: FastifyPluginAsyncZod = async (app) => {
       );
       const engineEvents = events.map(rowToEngine);
       const state = currentState(engineEvents);
+      const openFrom = state === 'off' ? -1 : events.map((e) => e.type).lastIndexOf('check_in');
       const policy = await loadPolicy(c, ctx.orgId, emp.attendance_policy_id);
       const shift = await loadShift(c, ctx.orgId, emp, today);
       const fences = emp.branch_id
@@ -80,7 +81,9 @@ export const attendanceRoutes: FastifyPluginAsyncZod = async (app) => {
         shift,
         holiday: holiday ? { name: holiday.name, nameNe: holiday.name_ne } : null,
         day: day ?? null,
-        events: events.filter((e) => e.work_date >= today || state !== 'off').map((e) => publicEvent(e, true)),
+        // Today's events plus, while a session is open, that session from its check-in (night shifts cross midnight).
+        // Earlier, already-closed sessions are not "today".
+        events: events.filter((e, i) => e.work_date >= today || (openFrom >= 0 && i >= openFrom)).map((e) => publicEvent(e, true)),
         geofences: fences.map((f) => ({ id: f.id, name: f.name, lat: f.lat, lng: f.lng, radiusM: f.radius_m })),
         verification: {
           allowedMethods: v.allowedMethods,

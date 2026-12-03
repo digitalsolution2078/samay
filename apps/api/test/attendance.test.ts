@@ -213,6 +213,29 @@ describe('overnight shifts, corrections and immutability', () => {
     expect(h.days[1].workedMinutes).toBe(0);
   });
 
+  it("today's timeline shows the open night session but not yesterday's closed day session", async () => {
+    setClock('2026-12-08T04:15:00Z'); // Tue 10:00 NPT
+    const org = await setupOrg(ctx);
+    const e = await addEmployee(ctx, org);
+    await e.api.post('/v1/attendance/events', ev('check_in', { location: fix(ctx, north(5)) }));
+    setClock('2026-12-08T11:15:00Z'); // 17:00
+    await e.api.post('/v1/attendance/events', ev('check_out', { location: fix(ctx, north(5)) }));
+    setClock('2026-12-09T04:10:00Z'); // Wed 09:55
+    await e.api.post('/v1/attendance/events', ev('check_in', { location: fix(ctx, north(5)) }));
+    setClock('2026-12-09T06:15:00Z');
+    const t = (await e.api.get('/v1/attendance/me/today')).json();
+    expect(t.state).toBe('working');
+    expect(t.events.map((x: { type: string; workDate: string }) => `${x.type}@${x.workDate}`)).toEqual(['check_in@2026-12-09']);
+
+    // Night shift: still working after midnight → the session that began yesterday is shown.
+    const night = await addEmployee(ctx, org);
+    setClock('2026-12-09T16:20:00Z'); // 22:05 NPT
+    await night.api.post('/v1/attendance/events', ev('check_in', { location: fix(ctx, north(5)) }));
+    setClock('2026-12-09T20:15:00Z'); // 02:00 NPT next day
+    const n = (await night.api.get('/v1/attendance/me/today')).json();
+    expect(n.events.map((x: { type: string }) => x.type)).toEqual(['check_in']);
+  });
+
   it('missed check-out → correction approved → adjustment event; original stays immutable', async () => {
     setClock('2026-12-07T04:15:00Z'); // Mon 10:00
     const org = await setupOrg(ctx);

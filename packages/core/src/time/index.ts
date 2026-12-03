@@ -109,6 +109,14 @@ export interface TimeFormatOptions {
   locale?: 'en' | 'ne';
 }
 
+/** Nepali 12-hour clocks name the part of the day: राति (night), बिहान (morning), दिउँसो (afternoon), बेलुका (evening). */
+export function nepaliDayPeriod(hour: number): string {
+  if (hour < 4 || hour >= 20) return 'राति';
+  if (hour < 12) return 'बिहान';
+  if (hour < 17) return 'दिउँसो';
+  return 'बेलुका';
+}
+
 export function formatTime(instant: Date, tz: string, opts: TimeFormatOptions): string {
   const p = zonedParts(instant, tz);
   const numerals = opts.numerals ?? 'latin';
@@ -118,7 +126,7 @@ export function formatTime(instant: Date, tz: string, opts: TimeFormatOptions): 
   }
   const h = p.hour % 12 === 0 ? 12 : p.hour % 12;
   const isAm = p.hour < 12;
-  const suffix = opts.locale === 'ne' ? (isAm ? 'बिहान' : 'बेलुका') : isAm ? 'AM' : 'PM';
+  const suffix = opts.locale === 'ne' ? nepaliDayPeriod(p.hour) : isAm ? 'AM' : 'PM';
   const body = formatDigits(`${h}:${String(p.minute).padStart(2, '0')}${sec}`, numerals);
   return opts.locale === 'ne' ? `${suffix} ${body}` : `${body} ${suffix}`;
 }

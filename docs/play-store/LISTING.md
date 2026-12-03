@@ -1,7 +1,7 @@
 # Google Play listing — SAMAY (com.digitalsolutionnepal.samay)
 
 Upload in Play Console (digitalsolution2079@gmail.com). Everything below is copy-paste ready.
-Files in this folder: `icon-512.png` (512×512 app icon), `feature-graphic-1024x500.png`.
+Files in this folder: `icon-512.png` (512×512 app icon), `feature-graphic-1024x500.png`, `screenshots/` (6 phone screenshots).
 
 ## 1. Create app
 | Field | Value |
@@ -99,7 +99,7 @@ Your employer creates an organization on samay.digitalsolutionnepal.com (free fo
 |---|---|
 | App icon 512×512 | `icon-512.png` |
 | Feature graphic 1024×500 | `feature-graphic-1024x500.png` |
-| Phone screenshots (2–8, required) | Take on a real phone after installing the internal-test build with the live server: Home (Check in), check-in success, Attendance history (BS), Leave, ID card, Nepali Home. *Not generated here — screenshots must show the real app.* |
+| Phone screenshots (2–8, required) | `screenshots/01-home.png` … `06-profile.png` (6 × 1080×1920, upload in order). Rendered from the app's own code via React Native Web with sample data (demo organization "Himalayan Traders (Demo)"); regenerate with `tools/play-screenshots/`. Replace with captures from a real phone later if you prefer. |
 
 ## 5. App content (Policy → App content)
 **Privacy policy:** https://samay.digitalsolutionnepal.com/privacy

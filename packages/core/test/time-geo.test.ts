@@ -30,6 +30,11 @@ describe('Nepal time', () => {
     expect(formatTime(d, 'Asia/Kathmandu', { hour12: false })).toBe('14:30');
     expect(formatTime(d, 'Asia/Kathmandu', { hour12: true })).toBe('2:30 PM');
     expect(formatTime(d, 'Asia/Kathmandu', { hour12: false, numerals: 'devanagari' })).toBe('१४:३०');
+    const ne = (iso: string) => formatTime(new Date(iso), 'Asia/Kathmandu', { hour12: true, locale: 'ne', numerals: 'devanagari' });
+    expect(ne('2026-12-03T03:15:00Z')).toBe('बिहान ९:००');
+    expect(ne(d.toISOString())).toBe('दिउँसो २:३०');
+    expect(ne('2026-12-03T12:15:00Z')).toBe('बेलुका ६:००');
+    expect(ne('2026-12-03T16:15:00Z')).toBe('राति १०:००');
     expect(zonedParts(d).weekday).toBe(2);
     expect(formatDuration(485)).toBe('8h 05m');
   });

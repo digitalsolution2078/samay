@@ -1,0 +1,8 @@
+[
+ {"file":"en-home.png","name":"home","title":"Check in with one tap","sub":"एक ट्यापमै हाजिरी"},
+ {"file":"en-attendance.png","name":"attendance-bs","title":"Bikram Sambat built in","sub":"विक्रम संवत्‌मा महिनाभरिको हाजिरी"},
+ {"file":"ne-home.png","name":"nepali","title":"Fully in Nepali","sub":"पूरै एप नेपालीमा"},
+ {"file":"en-leave.png","name":"leave","title":"Leave in a few taps","sub":"बिदा माग्नुहोस्, बाँकी बिदा हेर्नुहोस्"},
+ {"file":"en-idcard.png","name":"id-card","title":"Digital ID card with QR","sub":"प्रमाणीकरण QR सहितको डिजिटल परिचयपत्र"},
+ {"file":"en-profile.png","name":"profile","title":"You stay in control","sub":"आफ्नो अभिलेख, आफ्नै नियन्त्रणमा"}
+]
