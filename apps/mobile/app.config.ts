@@ -89,6 +89,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   web: { favicon: './assets/brand/favicon.png' },
   plugins: [
+    './plugins/withReleaseSigning',
     'expo-router',
     [
       'expo-splash-screen',
